@@ -223,6 +223,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           onSalinId: () => salin(model.serverId.text),
           onSalinPassword:
               sekaliPakai ? () => salin(model.serverPasswd.text) : null,
+          labelSalinSemua: translate('Copy ID and password'),
+          onSalinSemua: sekaliPakai
+              ? () => salin(
+                  'ID: ${model.serverId.text}\nPassword: ${model.serverPasswd.text}')
+              : null,
           onSegar:
               sekaliPakai ? () => bind.mainUpdateTemporaryPassword() : null,
           onUbah: bind.isDisableSettings()

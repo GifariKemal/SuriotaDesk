@@ -126,7 +126,8 @@ String sdIkonPlatform(String platform) {
   return 'komputer';
 }
 
-enum SdGaya { utama, tint, garis }
+/// [redup]: aksi tetap bisa ditekan tapi tidak menonjol, misalnya menyambung ke perangkat yang terlihat offline.
+enum SdGaya { utama, tint, garis, redup }
 
 class SdTombol extends StatelessWidget {
   const SdTombol(this.label,
@@ -147,12 +148,14 @@ class SdTombol extends StatelessWidget {
     final latar = {
       SdGaya.utama: w.utama,
       SdGaya.tint: w.tint,
-      SdGaya.garis: Colors.transparent
+      SdGaya.garis: Colors.transparent,
+      SdGaya.redup: Colors.transparent
     }[gaya]!;
     final teks = {
       SdGaya.utama: w.utamaTeks,
       SdGaya.tint: w.tintTeks,
-      SdGaya.garis: w.teks
+      SdGaya.garis: w.teks,
+      SdGaya.redup: w.redup
     }[gaya]!;
     return TextButton(
       onPressed: onPressed,
@@ -172,7 +175,7 @@ class SdTombol extends StatelessWidget {
                   ? BorderSide(color: w.teks, width: 2)
                   : gaya == SdGaya.garis
                       ? BorderSide(color: w.tepi, width: 1.5)
-                      : gaya == SdGaya.tint
+                      : gaya == SdGaya.tint || gaya == SdGaya.redup
                           ? BorderSide(color: w.tepi.withOpacity(0.45))
                           : BorderSide.none,
             )),
@@ -317,8 +320,8 @@ class SdBarisPerangkat extends StatelessWidget {
       final denganId = l >= 700, denganLabel = l >= 800, denganStatus = l >= 440;
       final aksi = pilihan == null && l >= 520;
       final bawah = [
+        if (!denganStatus) labelStatus,
         if (!denganId) id,
-        if (!denganStatus && !online) labelStatus,
         if (denganId || !aksi) keterangan,
         if (denganId && rincian.isNotEmpty) rincian,
       ].where((e) => e.isNotEmpty).join(', ');
@@ -382,7 +385,7 @@ class SdBarisPerangkat extends StatelessWidget {
                   ),
                   if (denganStatus)
                     for (final t in tag.take(denganId ? 2 : 1))
-                      _chipTag(t.$1, t.$2, w, denganId ? 110 : 72),
+                      _chipTag(t.$1, t.$2, w, denganId ? 110 : 90),
                 ]),
                 Text(bawah,
                     maxLines: 1,
@@ -418,7 +421,7 @@ class SdBarisPerangkat extends StatelessWidget {
           if (pilihan == null)
             SdTombol(labelSambung,
                 onPressed: onSambung,
-                gaya: online ? SdGaya.tint : SdGaya.garis),
+                gaya: online ? SdGaya.tint : SdGaya.redup),
           pilihan ?? lain,
         ]),
       );
@@ -467,6 +470,8 @@ class SdPerangkatIni extends StatelessWidget {
     required this.labelUbah,
     required this.onSalinId,
     this.onSalinPassword,
+    this.labelSalinSemua = '',
+    this.onSalinSemua,
     this.onSegar,
     this.onUbah,
   }) : super(key: key);
@@ -474,7 +479,8 @@ class SdPerangkatIni extends StatelessWidget {
   final String judul, penjelasan, id, labelPassword, password;
   final String labelSalin, labelSegar, labelUbah;
   final VoidCallback onSalinId;
-  final VoidCallback? onSalinPassword, onSegar, onUbah;
+  final String labelSalinSemua;
+  final VoidCallback? onSalinPassword, onSalinSemua, onSegar, onUbah;
 
   @override
   Widget build(BuildContext context) {
@@ -534,6 +540,10 @@ class SdPerangkatIni extends StatelessWidget {
               tooltip: '$labelSalin, $labelPassword',
               onPressed: onSalinPassword),
       ]),
+      if (onSalinSemua != null) ...[
+        const SizedBox(height: 12),
+        SdTombol(labelSalinSemua, gaya: SdGaya.garis, onPressed: onSalinSemua),
+      ],
     ]);
   }
 }
@@ -561,7 +571,7 @@ class SdTab extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         child: Container(
           alignment: Alignment.center,
-          margin: const EdgeInsets.symmetric(horizontal: 10),
+          margin: const EdgeInsets.only(left: 8, right: 14),
           decoration: BoxDecoration(
               border: Border(
                   bottom: BorderSide(
