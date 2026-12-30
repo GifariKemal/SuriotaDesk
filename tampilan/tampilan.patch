@@ -1345,6 +1345,24 @@ index 49bd597..cf96222 100644
      - family: GestureIcons
        fonts:
          - asset: assets/gestures.ttf
+diff --git a/flutter/windows/runner/main.cpp b/flutter/windows/runner/main.cpp
+index 4ac6b99..ae270e3 100644
+--- a/flutter/windows/runner/main.cpp
++++ b/flutter/windows/runner/main.cpp
+@@ -162,11 +162,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
+ 
+   Win32Desktop::GetWorkArea(workarea_origin, workarea_size);
+ 
+-  // Compute window bounds for default main window position: (10, 10) x(800, 600)
++  // Compute window bounds for default main window position: (10, 10) x(1000, 680)
+   Win32Window::Point relative_origin(10, 10);
+ 
+   Win32Window::Point origin(workarea_origin.x + relative_origin.x, workarea_origin.y + relative_origin.y);
+-  Win32Window::Size size(800u, 600u);
++  Win32Window::Size size(1000u, 680u);
+ 
+   // Fit the window to the monitor's work area.
+   Win32Desktop::FitToWorkArea(origin, size);
 diff --git a/src/lang/en.rs b/src/lang/en.rs
 index 306ee6a..ee7835e 100644
 --- a/src/lang/en.rs
@@ -1359,7 +1377,7 @@ index 306ee6a..ee7835e 100644
          ("config_screen", "In order to access your Desktop remotely, you need to grant RustDesk \"Screen Recording\" permissions."),
          ("Installation Path", "Installation path"),
 diff --git a/src/lang/id.rs b/src/lang/id.rs
-index c72f333..dfab29d 100644
+index c72f333..3cee0a6 100644
 --- a/src/lang/id.rs
 +++ b/src/lang/id.rs
 @@ -2,12 +2,12 @@ lazy_static::lazy_static! {
@@ -1450,6 +1468,15 @@ index c72f333..dfab29d 100644
          ("ID", "ID"),
          ("Grid View", "Tampilan Kotak"),
          ("List View", "Tampilan Daftar"),
+@@ -560,7 +560,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("2FA code must be 6 digits.", "Kode 2FA harus terdiri dari 6 digit."),
+         ("Multiple Windows sessions found", "Terdapat beberapa sesi Windows"),
+         ("Please select the session you want to connect to", "Silakan pilih sesi yang ingin Anda sambungkan."),
+-        ("powered_by_me", "Didukung oleh RustDesk"),
++        ("powered_by_me", "Berbasis RustDesk"),
+         ("outgoing_only_desk_tip", "Ini adalah edisi yang sudah dikustomisasi.\nAnda dapat terhubung ke perangkat lain, tetapi perangkat lain tidak dapat terhubung ke perangkat Anda."),
+         ("preset_password_warning", "Edisi yang dikustomisasi ini dilengkapi dengan kata sandi bawaan. Siapa pun yang mengetahui kata sandi ini dapat memperoleh kontrol penuh atas perangkat Anda. Jika Anda tidak mengharapkan ini, segera hapus pemasangan aplikasi tersebut."),
+         ("Security Alert", "Peringatan Keamanan"),
 @@ -632,7 +632,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
          ("Update client clipboard", "Perbarui papan klip klien"),
          ("Untagged", "Tanpa tag"),
