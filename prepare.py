@@ -45,14 +45,15 @@ def merek():
 def unzip_windows():
     """Image windows-2022 GitHub tidak lagi berisi unzip (Des 2026), jadi flutter-action gagal diam-diam. Sama dengan perbaikan di master RustDesk."""
     f = BUILD / ".github/workflows/flutter-build.yml"
-    s = f.read_bytes().decode()
-    if "Ensure unzip is available" in s:
+    asli = f.read_bytes().decode()
+    if "Ensure unzip is available" in asli:
         return  # rilis upstream sudah memuatnya
+    nl = "\r\n" if "\r\n" in asli else "\n"
+    kepala, job, isi = asli.replace("\r\n", "\n").partition("\n  build-for-windows-flutter:\n")
     awal = "      - name: Install flutter\n"
-    kepala, job, isi = s.partition("\n  build-for-windows-flutter:\n")
     if awal not in isi.split("\n  build-for-windows-sciter:\n")[0]:
         sys.exit(f"{f}: langkah Install flutter untuk Windows berubah. Perbarui unzip_windows().")
-    f.write_bytes((kepala + job + isi.replace(awal, """      - name: Ensure unzip is available for Flutter
+    isi = isi.replace(awal, """      - name: Ensure unzip is available for Flutter
         shell: bash
         run: |
           if ! command -v unzip >/dev/null; then
@@ -60,7 +61,8 @@ def unzip_windows():
             echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
           fi
 
-""" + awal, 1)).encode())
+""" + awal, 1)
+    f.write_bytes((kepala + job + isi).replace("\n", nl).encode())
 
 
 def main():
