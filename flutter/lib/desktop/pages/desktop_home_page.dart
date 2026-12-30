@@ -151,19 +151,33 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     ),
                   ),
                   if (!isOutgoingOnly)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const OnlineStatusWidget(),
-                        if (!bind.isDisableSettings())
-                          SdTombolIkon('atur',
-                                  tooltip: translate('Settings'),
-                                  label: translate('Settings'),
-                                  onPressed: DesktopTabPage.onAddSetting)
-                              .marginOnly(left: 15),
-                        loadPowered(context).marginOnly(left: 24),
-                      ],
-                    ).marginOnly(right: 12, bottom: 14),
+                    Container(
+                      decoration: BoxDecoration(
+                          border: Border(
+                              top: BorderSide(
+                                  color: SdWarna.of(context).garis))),
+                      padding:
+                          const EdgeInsets.only(top: 12, right: 12, bottom: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const OnlineStatusWidget(),
+                          const SizedBox(height: 4),
+                          Wrap(
+                            spacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (!bind.isDisableSettings())
+                                SdTombolIkon('atur',
+                                    tooltip: translate('Settings'),
+                                    label: translate('Settings'),
+                                    onPressed: DesktopTabPage.onAddSetting),
+                              loadPowered(context).marginOnly(left: 9),
+                            ],
+                          ).marginOnly(left: 15),
+                        ],
+                      ),
+                    ),
                 ]
               ],
             ),
@@ -235,7 +249,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               : () => DesktopSettingPage.switch2page(SettingsTabKey.safety),
         ),
       );
-    }).paddingOnly(left: 24, right: 12, top: 24, bottom: 16);
+    }).paddingOnly(left: 24, right: 12, top: 20, bottom: 12);
   }
 
   buildRightPane(BuildContext context) {
@@ -484,7 +498,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       onBantuan: link == null ? null : () => launchUrl(Uri.parse(link)),
       labelTutup: translate('Close'),
       onTutup: closeButton == true ? closeCard : null,
-    ).paddingOnly(left: 16, right: 16, top: marginTop / 2, bottom: 12);
+    ).paddingOnly(left: 16, right: 16, top: 4, bottom: 12);
   }
 
   @override

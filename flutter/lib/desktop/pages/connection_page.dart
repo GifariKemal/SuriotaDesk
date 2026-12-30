@@ -112,7 +112,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                     stateGlobal.svcStatus.value == SvcStatus.ready)
                   Text(
                     translate(_svcIsUsingPublicServer.value
-                        ? 'Via the public RustDesk server'
+                        ? 'Via a public server'
                         : 'Via your own server'),
                     style: sdTeks(13, SdWarna.of(context).redup),
                   ).marginOnly(left: 41, top: 2),
@@ -412,7 +412,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                   ) {
                     updateTextAndPreserveSelection(
                         fieldTextEditingController, _idController.text);
-                    return Obx(() => TextField(
+                    return TextField(
                           autocorrect: false,
                           enableSuggestions: false,
                           keyboardType: TextInputType.visiblePassword,
@@ -453,7 +453,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                           onSubmitted: (_) {
                             onConnect();
                           },
-                        ).workaroundFreezeLinuxMint());
+                        ).workaroundFreezeLinuxMint();
                   },
                   onSelected: (option) {
                     setState(() {
