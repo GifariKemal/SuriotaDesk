@@ -1,0 +1,7 @@
+{
+  "app-name": "SuriotaDesk",
+  "default-settings": {
+    "enable-check-update": "Y",
+    "allow-auto-update": "Y"
+  }
+}
