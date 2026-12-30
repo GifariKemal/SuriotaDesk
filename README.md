@@ -32,11 +32,11 @@ SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri.
 
 | | Status |
 |---|---|
-| **Windows x64** | *Pre-release*. Sudah kami uji dengan laptop lain yang memakai RustDesk resmi: klik, scroll, ketik, dan clipboard ke dua arah |
-| **Windows ARM dan Linux** | *Pre-release*, hasil build otomatis yang belum kami uji |
-| **Android** | belum ada. APK resmi muncul bersama rilis pertama |
-| **Server sendiri** | siap dipakai, sudah kami jalankan dengan klien RustDesk resmi |
-| **Update otomatis** | rencana. Untuk sekarang pasang versi baru sendiri |
+| **Windows x64** | sudah rilis dan kami pakai. Teruji antar dua laptop: klik, scroll, ketik, dan clipboard ke dua arah |
+| **Windows ARM dan Linux** | ikut dirilis, tapi hasil build otomatis ini belum kami uji |
+| **Android** | sudah rilis. HP mengendalikan komputer: teruji. Layar HP dilihat dari komputer: teruji. HP dikendalikan dari komputer: belum kami uji di SuriotaDesk |
+| **Server sendiri** | siap dipakai, sudah kami jalankan dengan klien SuriotaDesk dan RustDesk resmi |
+| **Update otomatis** | aktif di Windows, teruji di x64. Di Linux lewat timer yang belum kami uji, di Android dipasang manual |
 | **Tampilan baru** | layar utama di Windows sudah jadi. Bar sesi remote, kirim file, dan layar HP menyusul |
 | **Sertifikat Windows, iPhone** | belum dijadwalkan |
 
@@ -52,10 +52,10 @@ Tombol di atas membuka halaman rilis. Kalau file untuk perangkatmu belum terliha
 
 | Perangkat | File | Catatan |
 |---|---|---|
-| Windows 10/11, Intel atau AMD | `rustdesk-<versi>-x86_64.exe` | bisa dijalankan tanpa dipasang |
+| Windows 10/11, Intel atau AMD | `rustdesk-<versi>-x86_64.exe` | bisa dijalankan tanpa dipasang. Pemasangan butuh `1.5.5-5` atau lebih baru; pakai `.exe`, karena `.msi` belum kami uji |
 | Windows ARM | `rustdesk-<versi>-aarch64.exe` | |
 | Ubuntu dan Debian | `rustdesk-<versi>-x86_64.deb` atau `-aarch64.deb` | |
-| Android | `suriotadesk-<versi>-universal.apk` | belum tersedia. Jangan pasang APK bernama `rustdesk-`, tanda tangannya hanya untuk uji |
+| Android | `suriotadesk-<versi>-universal.apk` | jangan pasang APK bernama `rustdesk-` dari *Pre-release*, tanda tangannya hanya untuk uji |
 
 Nama file masih `rustdesk-` karena sistem build dan update bawaan mencarinya dengan nama itu.
 
@@ -130,14 +130,10 @@ python server/check_server.py server.contoh.com PUBLIC_KEY --public
 **4. Di laptop: buat paket klien** berisi alamat dan key servermu:
 
 ```bash
-uv run client/make_config.py server.contoh.com PUBLIC_KEY
-```
-
-Untuk sekarang paket ini memasang **klien RustDesk resmi**, jalur yang sudah kami uji. Setelah rilis pertama SuriotaDesk terbit, klien kami dipasang dengan:
-
-```bash
 uv run client/make_config.py server.contoh.com PUBLIC_KEY GifariKemal/SuriotaDesk
 ```
+
+Tanpa `GifariKemal/SuriotaDesk` di akhir, paketnya memasang **klien RustDesk resmi**.
 
 **5. Di tiap perangkat: pasang.** Salin file dari `client/dist/` di laptop ke perangkatnya:
 
@@ -145,7 +141,7 @@ uv run client/make_config.py server.contoh.com PUBLIC_KEY GifariKemal/SuriotaDes
 |---|---|
 | Windows | PowerShell sebagai admin: `powershell -ExecutionPolicy Bypass -File install-windows.ps1` |
 | Ubuntu, Debian | `sudo bash install-linux.sh` |
-| Android | pasang APK universal dari [rilis RustDesk](https://github.com/rustdesk/rustdesk/releases/latest), buka Settings, ketuk ikon QR, lalu scan `android-qr.png` dari layar laptop |
+| Android | pasang `suriotadesk-<versi>-universal.apk` dari [rilis terbaru](https://github.com/GifariKemal/SuriotaDesk/releases/latest), buka Settings, ketuk ikon QR, lalu scan `android-qr.png` dari layar laptop |
 
 Untuk mesin tanpa operator, tambahkan `-Unattended` di Windows atau `--unattended` di Linux. Password acaknya ditampilkan sekali saja.
 
@@ -194,7 +190,7 @@ Semua fungsi ini berasal dari RustDesk:
 | Nama, ikon, warna | RustDesk | SuriotaDesk |
 | Sumber update | `api.rustdesk.com` | halaman rilis repo ini |
 | Kunci penanda update Windows | milik RustDesk | milik SURIOTA |
-| Update otomatis | pilihan pemakai | dirancang menyala sejak awal, belum aktif |
+| Update otomatis | pilihan pemakai | menyala sejak awal |
 | ID aplikasi Android | `com.carriez.flutter_hbb` | `com.suriota.desk` |
 | Target build | semua platform | Windows, Linux (`.deb`), Android |
 
@@ -256,9 +252,9 @@ Aturan warna, huruf, dan geraknya ada di [STYLING.md](STYLING.md).
   </picture>
 </p>
 
-**Rancangan, belum dinyalakan.** Rilis RustDesk baru dipasangi patch kita dan dibangun ulang. Update baru dikirim ke perangkat setelah pemilik mencobanya dan menekan terbit. File *Pre-release* sudah bisa diunduh sebelum pemeriksaan itu.
+**Aktif sejak `1.5.5-5`.** Rilis RustDesk baru dipasangi patch kita dan dibangun ulang. Update baru dikirim ke perangkat setelah pemilik mencobanya dan menekan terbit. File *Pre-release* sudah bisa diunduh sebelum pemeriksaan itu.
 
-| Perangkat | Cara update akan sampai |
+| Perangkat | Cara update sampai |
 |---|---|
 | Windows | otomatis, ditunda selama ada sesi. Metadata ditandatangani Ed25519 dan diperiksa aplikasi |
 | Linux | timer harian dari pemasang di `client/`, ditunda selama ada sesi, SHA-256 diperiksa |

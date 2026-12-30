@@ -32,11 +32,11 @@ SuriotaDesk controls computers and phones remotely through a server you own. The
 
 | | Status |
 |---|---|
-| **Windows x64** | *Pre-release*. Tested against another laptop running official RustDesk: click, scroll, typing and clipboard, both ways |
-| **Windows ARM and Linux** | *Pre-release*, automated builds we have not tested |
-| **Android** | not yet. The official APK comes with the first release |
-| **Your own server** | ready, and we run it with the official RustDesk client |
-| **Automatic updates** | planned. Install new versions by hand for now |
+| **Windows x64** | released, and we use it. Tested between two laptops: click, scroll, typing and clipboard, both ways |
+| **Windows ARM and Linux** | included in the release, but we have not tested these automated builds |
+| **Android** | released. Phone controlling a computer: tested. Viewing the phone screen from a computer: tested. Controlling the phone from a computer: not tested in SuriotaDesk yet |
+| **Your own server** | ready, and we run it with both the SuriotaDesk and official RustDesk clients |
+| **Automatic updates** | on in Windows, tested on x64. Linux uses a timer we have not tested, Android is installed by hand |
 | **New interface** | the main screen on Windows is done. The remote session bar, file transfer and phone screens come next |
 | **Windows certificate, iPhone** | not scheduled |
 
@@ -52,10 +52,10 @@ The buttons open the releases page. If the file for your device is not there, it
 
 | Device | File | Notes |
 |---|---|---|
-| Windows 10/11, Intel or AMD | `rustdesk-<version>-x86_64.exe` | runs without installing |
+| Windows 10/11, Intel or AMD | `rustdesk-<version>-x86_64.exe` | runs without installing. Installing needs `1.5.5-5` or newer; use the `.exe`, we have not tested the `.msi` |
 | Windows on ARM | `rustdesk-<version>-aarch64.exe` | |
 | Ubuntu and Debian | `rustdesk-<version>-x86_64.deb` or `-aarch64.deb` | |
-| Android | `suriotadesk-<version>-universal.apk` | not available yet. Do not install an APK named `rustdesk-`, it carries a test signature |
+| Android | `suriotadesk-<version>-universal.apk` | do not install an APK named `rustdesk-` from a *Pre-release*, it carries a test signature |
 
 File names still start with `rustdesk-` because the build system and the updater look for that name.
 
@@ -130,14 +130,10 @@ python server/check_server.py server.example.com PUBLIC_KEY --public
 **4. On your laptop: create client packages** that carry your server's address and key:
 
 ```bash
-uv run client/make_config.py server.example.com PUBLIC_KEY
-```
-
-For now these packages install the **official RustDesk client**, the path we have tested. Once the first SuriotaDesk release is out, this installs our client instead:
-
-```bash
 uv run client/make_config.py server.example.com PUBLIC_KEY GifariKemal/SuriotaDesk
 ```
+
+Without `GifariKemal/SuriotaDesk` at the end, the packages install the **official RustDesk client**.
 
 **5. On each device: install.** Copy the files from `client/dist/` on the laptop to the device:
 
@@ -145,7 +141,7 @@ uv run client/make_config.py server.example.com PUBLIC_KEY GifariKemal/SuriotaDe
 |---|---|
 | Windows | PowerShell as admin: `powershell -ExecutionPolicy Bypass -File install-windows.ps1` |
 | Ubuntu, Debian | `sudo bash install-linux.sh` |
-| Android | install the universal APK from [RustDesk releases](https://github.com/rustdesk/rustdesk/releases/latest), open Settings, tap the QR icon, then scan `android-qr.png` from the laptop screen |
+| Android | install `suriotadesk-<version>-universal.apk` from the [latest release](https://github.com/GifariKemal/SuriotaDesk/releases/latest), open Settings, tap the QR icon, then scan `android-qr.png` from the laptop screen |
 
 For machines without an operator, add `-Unattended` on Windows or `--unattended` on Linux. The random password is shown once.
 
@@ -194,7 +190,7 @@ All of these come from RustDesk:
 | Name, icons, colors | RustDesk | SuriotaDesk |
 | Update source | `api.rustdesk.com` | this repo's releases page |
 | Windows update signing key | held by RustDesk | held by SURIOTA |
-| Automatic updates | opt-in | designed to be on by default, not active yet |
+| Automatic updates | opt-in | on by default |
 | Android application ID | `com.carriez.flutter_hbb` | `com.suriota.desk` |
 | Build targets | every platform | Windows, Linux (`.deb`), Android |
 
@@ -256,9 +252,9 @@ The rules for color, type and motion are in [STYLING.md](STYLING.md).
   </picture>
 </p>
 
-**Designed, not switched on yet.** Each new RustDesk release gets our patch and is rebuilt. Devices are offered an update only after the owner has tried it and published it. *Pre-release* files can be downloaded before that check.
+**On since `1.5.5-5`.** Each new RustDesk release gets our patch and is rebuilt. Devices are offered an update only after the owner has tried it and published it. *Pre-release* files can be downloaded before that check.
 
-| Device | How updates will arrive |
+| Device | How updates arrive |
 |---|---|
 | Windows | automatic, postponed during a session. Metadata is signed with Ed25519 and verified by the app |
 | Linux | a daily timer from the installer in `client/`, postponed during a session, SHA-256 verified |

@@ -5,7 +5,7 @@
 
 uv run make_config.py HOST KEY [OWNER/REPO]
 
-OWNER/REPO = sumber klien dan update-nya. Default rustdesk/rustdesk (versi resmi); pakai repo SuriotaDesk setelah rilis pertamanya terbit.
+OWNER/REPO = sumber klien dan update-nya. Default rustdesk/rustdesk (versi resmi); klien kita: GifariKemal/SuriotaDesk.
 dist/ berisi key server: bagikan hanya ke tim, jangan taruh di repo publik.
 """
 import base64, json, pathlib, re, struct, sys, zlib
