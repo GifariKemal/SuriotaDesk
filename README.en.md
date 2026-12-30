@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GifariKemal/SuriotaDesk/releases"><img alt="Release" src="https://img.shields.io/github/v/release/GifariKemal/SuriotaDesk?include_prereleases&label=release&color=1C5FA8&labelColor=12355B"></a>
+  <a href="https://github.com/GifariKemal/SuriotaDesk/releases"><img alt="Release" src="https://img.shields.io/github/v/release/GifariKemal/SuriotaDesk?include_prereleases&label=version&color=1C5FA8&labelColor=12355B"></a>
   <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-1C5FA8?labelColor=12355B"></a>
   <a href="https://github.com/rustdesk/rustdesk"><img alt="Based on RustDesk 1.5.5" src="https://img.shields.io/badge/based%20on-RustDesk%201.5.5-F2643D?labelColor=12355B"></a>
   <img alt="Rust and Flutter" src="https://img.shields.io/badge/made%20with-Rust%20%2B%20Flutter-1C5FA8?labelColor=12355B">
@@ -14,6 +14,14 @@
 
 <p align="center">
   <a href="README.md">Bahasa Indonesia</a> | <b>English</b> | <a href="STYLING.md">Design guide</a> | <a href="https://gifarikemal.github.io/SuriotaDesk/">Clickable prototype</a>
+</p>
+
+<p align="center">
+  <a href="#download"><img src="assets/menu-unduh-en.svg" height="42" alt="Download"></a>
+  <a href="#how-it-works"><img src="assets/menu-cara-en.svg" height="42" alt="How it works"></a>
+  <a href="#use-your-own-server"><img src="assets/menu-server-en.svg" height="42" alt="Your own server"></a>
+  <a href="#security"><img src="assets/menu-aman-en.svg" height="42" alt="Security"></a>
+  <a href="#license-and-copyright"><img src="assets/menu-lisensi-en.svg" height="42" alt="License"></a>
 </p>
 
 SuriotaDesk controls computers and phones remotely through a server you own. The engine is [RustDesk](https://github.com/rustdesk/rustdesk): Rust for the core, Flutter for the interface. This repo adds a brand, its own update path and install scripts. We built it for our team at PT Surya Inovasi Prioritas (SURIOTA) in Batam, Indonesia, and opened it to everyone.
@@ -54,33 +62,23 @@ File names still start with `rustdesk-` because the build system and the updater
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/cara-kerja-en-gelap.svg">
-  <img src="assets/cara-kerja-en-terang.svg" width="100%" alt="Devices register an ID with the server, connect directly, or are relayed by the server when the direct path is blocked">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/cara-kerja-en-gelap.svg">
+    <img src="assets/cara-kerja-en-terang.svg" width="640" alt="Devices register an ID with the server, connect directly, or are relayed by the server when the direct path is blocked">
+  </picture>
+</p>
 
 The server does two jobs. `hbbs` keeps track of IDs and introduces devices to each other. `hbbr` passes data along when the network blocks a direct path. The session is encrypted between the two devices, so `hbbr` only forwards it.
 
 <details>
 <summary><b>The connection, step by step</b></summary>
 
-```mermaid
-sequenceDiagram
-    participant A as Your device
-    participant S as Server (hbbs)
-    participant R as Relay (hbbr)
-    participant B as Target computer
-    A->>S: register ID, send heartbeats
-    B->>S: register ID, send heartbeats
-    A->>S: I want to reach B's ID
-    S->>B: someone wants to connect
-    alt Direct path is open
-        A->>B: encrypted session, direct
-    else Network blocks the direct path
-        A->>R: encrypted session
-        R->>B: forwarded as is
-    end
-```
+1. **Register.** Both devices send their ID to `hbbs` and check in regularly.
+2. **Look up.** Your device asks for the target ID. `hbbs` tells the target computer that someone wants to connect.
+3. **Try the direct path.** Both devices open a connection to each other. If that works, the server is out of the path.
+4. **Use the relay.** If the network blocks the direct path, both connect to `hbbr`, which forwards the encrypted data as is.
+5. **Check permission.** The target computer asks for a password or for approval by the person in front of it. Only then is the screen sent.
 
 </details>
 
@@ -109,6 +107,14 @@ sequenceDiagram
 <br><br>
 <img src="assets/layar-file.png" width="100%" alt="File transfer prototype at 67 percent">
 </details>
+
+### Light and dark
+
+Every screen is designed for both modes, with text contrast above WCAG AA. The images on this page follow your GitHub theme too.
+
+<p align="center">
+  <a href="https://gifarikemal.github.io/SuriotaDesk/"><img src="assets/mode-en.svg" width="680" alt="The SuriotaDesk window changing from light mode to dark mode"></a>
+</p>
 
 From left to right: device list, controlling a computer, sharing a phone screen, and an incoming request from an unknown device. The rules for color, type and motion are in [STYLING.md](STYLING.md).
 
@@ -218,10 +224,12 @@ Open Settings > Network > ID/Relay server. Put your server's address in **ID ser
 
 ## Updates
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/alur-update-en-gelap.svg">
-  <img src="assets/alur-update-en-terang.svg" width="100%" alt="RustDesk releases, the patch is applied, GitHub Actions builds, the owner checks it, then devices receive it">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/alur-update-en-gelap.svg">
+    <img src="assets/alur-update-en-terang.svg" width="640" alt="RustDesk releases, the patch is applied, GitHub Actions builds, the owner checks it, then devices receive it">
+  </picture>
+</p>
 
 **Designed, not switched on yet.** Each new RustDesk release gets our patch and is rebuilt. Devices are offered an update only after the owner has tried it and published it. *Pre-release* files can be downloaded before that check.
 
@@ -249,16 +257,12 @@ The `main` branch holds the patch, icons and scripts, **not the application sour
 <details>
 <summary><b>Repo contents and build flow</b></summary>
 
-```mermaid
-flowchart LR
-    U["rustdesk/rustdesk<br>tag 1.5.5"] --> P["prepare.py"]
-    X["suriota.patch<br>code"] --> P
-    M["merek/<br>icons and logo"] --> P
-    P --> T["tag 1.5.5<br>full source"]
-    T --> B["GitHub Actions<br>.exe .deb .apk"]
-    B --> R["Pre-release"]
-    R -->|"owner publishes"| L["Official release"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/alur-build-en-gelap.svg">
+    <img src="assets/alur-build-en-terang.svg" width="600" alt="RustDesk source plus patch and icons becomes a tag, is built by GitHub Actions, then released">
+  </picture>
+</p>
 
 | Location | Contents |
 |---|---|
@@ -314,8 +318,53 @@ Bug reports and suggestions help us most right now, especially from devices we d
 > [!CAUTION]
 > Use it only on devices you own or have permission to access. Taking control of someone else's computer without consent is illegal.
 
-## License and origin
+## License and copyright
 
-SuriotaDesk is derived from [RustDesk](https://github.com/rustdesk/rustdesk), copyright Purslane Tech Pte. Ltd. and its contributors, with changes by PT Surya Inovasi Prioritas (SURIOTA). Both are licensed under [GNU AGPL-3.0](LICENSE): if you distribute a modified version, provide its source. SuriotaDesk is not an official RustDesk product and is not supported by them.
+SuriotaDesk is derived from [RustDesk](https://github.com/rustdesk/rustdesk) and uses the same license, [GNU AGPL-3.0](LICENSE).
 
-[Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) by Tokotype, SIL OFL 1.1.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/lisensi-en-gelap.svg">
+    <img src="assets/lisensi-en-terang.svg" width="640" alt="You may use it for free, change it and share it. You must provide the source of your version and keep the copyright and license. The SuriotaDesk name and emblem are not included, and there is no warranty">
+  </picture>
+</p>
+
+| Part | Copyright | License |
+|---|---|---|
+| Application, protocol and the scripts in `publish/` | Purslane Tech Pte. Ltd. and [RustDesk contributors](https://github.com/rustdesk/rustdesk/graphs/contributors) | [AGPL-3.0](LICENSE) |
+| Patch, other scripts and documentation in this repo | (c) 2026 PT Surya Inovasi Prioritas (SURIOTA) | [AGPL-3.0](LICENSE) |
+| SuriotaDesk name and emblem | (c) 2026 PT Surya Inovasi Prioritas (SURIOTA) | not licensed for reuse |
+| `hbbs` and `hbbr` server | Purslane Tech Pte. Ltd. and [its contributors](https://github.com/rustdesk/rustdesk-server) | [AGPL-3.0](https://github.com/rustdesk/rustdesk-server/blob/master/LICENSE), downloaded separately |
+| Plus Jakarta Sans typeface | [Tokotype](https://github.com/tokotype/PlusJakartaSans) | [SIL OFL 1.1](https://openfontlicense.org) |
+| JetBrains Mono typeface, on the prototype site | [JetBrains](https://github.com/JetBrains/JetBrainsMono) | [SIL OFL 1.1](https://openfontlicense.org) |
+| Third-party libraries | their respective owners | listed in `rustdesk.sbom.json` on the [releases page](https://github.com/GifariKemal/SuriotaDesk/releases) |
+
+<details>
+<summary><b>If you want to share a modified version</b></summary>
+
+1. Provide its full source, or a link to it, together with the files you share.
+2. Use AGPL-3.0 as well, and leave existing copyright notices in place.
+3. State that you changed it, and when.
+4. If others use your version over a network, they are entitled to its source too (section 13).
+5. Replace the name and emblem with your own. Saying "based on SuriotaDesk" is fine.
+
+Using it inside a company without distributing it does not require you to open your source. This summary is not legal advice; the [LICENSE](LICENSE) text applies.
+
+</details>
+
+The RustDesk name belongs to its owner. SuriotaDesk is not an official RustDesk product and is not supported by them.
+
+---
+
+<p align="center">
+  <a href="https://gifarikemal.github.io/SuriotaDesk/"><img src="docs/jembatan/svg/ikon.svg" width="56" alt="SuriotaDesk emblem"></a>
+</p>
+<p align="center">
+  <a href="https://suriota.com">suriota.com</a> |
+  <a href="https://github.com/GifariKemal/SuriotaDesk/releases">Releases</a> |
+  <a href="STYLING.md">Design guide</a> |
+  <a href="CONTRIBUTING.md">Contributing</a> |
+  <a href="SECURITY.md">Report a vulnerability</a> |
+  <a href="LICENSE">License</a>
+</p>
+<p align="center"><sub>Copyright (c) 2026 PT Surya Inovasi Prioritas (SURIOTA), Batam, Indonesia. Based on RustDesk, copyright Purslane Tech Pte. Ltd.</sub></p>

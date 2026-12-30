@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GifariKemal/SuriotaDesk/releases"><img alt="Rilis" src="https://img.shields.io/github/v/release/GifariKemal/SuriotaDesk?include_prereleases&label=rilis&color=1C5FA8&labelColor=12355B"></a>
+  <a href="https://github.com/GifariKemal/SuriotaDesk/releases"><img alt="Rilis" src="https://img.shields.io/github/v/release/GifariKemal/SuriotaDesk?include_prereleases&label=versi&color=1C5FA8&labelColor=12355B"></a>
   <a href="LICENSE"><img alt="Lisensi AGPL-3.0" src="https://img.shields.io/badge/lisensi-AGPL--3.0-1C5FA8?labelColor=12355B"></a>
   <a href="https://github.com/rustdesk/rustdesk"><img alt="Berbasis RustDesk 1.5.5" src="https://img.shields.io/badge/berbasis-RustDesk%201.5.5-F2643D?labelColor=12355B"></a>
   <img alt="Rust dan Flutter" src="https://img.shields.io/badge/dibuat%20dengan-Rust%20%2B%20Flutter-1C5FA8?labelColor=12355B">
@@ -14,6 +14,14 @@
 
 <p align="center">
   <b>Bahasa Indonesia</b> | <a href="README.en.md">English</a> | <a href="STYLING.md">Panduan tampilan</a> | <a href="https://gifarikemal.github.io/SuriotaDesk/">Prototipe yang bisa diklik</a>
+</p>
+
+<p align="center">
+  <a href="#unduh"><img src="assets/menu-unduh-id.svg" height="42" alt="Unduh"></a>
+  <a href="#cara-kerjanya"><img src="assets/menu-cara-id.svg" height="42" alt="Cara kerja"></a>
+  <a href="#pakai-server-sendiri"><img src="assets/menu-server-id.svg" height="42" alt="Server sendiri"></a>
+  <a href="#keamanan"><img src="assets/menu-aman-id.svg" height="42" alt="Keamanan"></a>
+  <a href="#lisensi-dan-hak-cipta"><img src="assets/menu-lisensi-id.svg" height="42" alt="Lisensi"></a>
 </p>
 
 SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri. Mesinnya [RustDesk](https://github.com/rustdesk/rustdesk): Rust untuk inti, Flutter untuk tampilan. Repo ini menambahkan brand, jalur update sendiri, dan skrip pemasangan. Kami membuatnya untuk dipakai di PT Surya Inovasi Prioritas (SURIOTA), Batam, dan membukanya untuk siapa saja.
@@ -54,33 +62,23 @@ Nama file masih `rustdesk-` karena sistem build dan update bawaan mencarinya den
 
 ## Cara kerjanya
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/cara-kerja-id-gelap.svg">
-  <img src="assets/cara-kerja-id-terang.svg" width="100%" alt="Perangkat mendaftarkan ID ke server, tersambung langsung, atau diteruskan lewat server bila jalur langsung tertutup">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/cara-kerja-id-gelap.svg">
+    <img src="assets/cara-kerja-id-terang.svg" width="640" alt="Perangkat mendaftarkan ID ke server, tersambung langsung, atau diteruskan lewat server bila jalur langsung tertutup">
+  </picture>
+</p>
 
 Server punya dua tugas. `hbbs` mencatat ID dan mempertemukan perangkat. `hbbr` meneruskan data kalau jaringan menutup jalur langsung. Isi sesi dienkripsi di antara kedua perangkat, jadi `hbbr` hanya meneruskan.
 
 <details>
 <summary><b>Urutan sambungan, langkah demi langkah</b></summary>
 
-```mermaid
-sequenceDiagram
-    participant A as Perangkatmu
-    participant S as Server (hbbs)
-    participant R as Relay (hbbr)
-    participant B as Komputer tujuan
-    A->>S: daftar ID, kirim detak berkala
-    B->>S: daftar ID, kirim detak berkala
-    A->>S: mau ke ID milik B
-    S->>B: ada yang mau tersambung
-    alt Jalur langsung terbuka
-        A->>B: sesi terenkripsi, langsung
-    else Jaringan menutup jalur langsung
-        A->>R: sesi terenkripsi
-        R->>B: diteruskan apa adanya
-    end
-```
+1. **Mendaftar.** Kedua perangkat mengirim ID ke `hbbs`, lalu memberi kabar berkala.
+2. **Mencari.** Perangkatmu meminta ID tujuan. `hbbs` memberi tahu komputer tujuan bahwa ada yang ingin tersambung.
+3. **Mencoba jalur langsung.** Kedua perangkat membuka sambungan ke satu sama lain. Kalau berhasil, server tidak lagi dilewati.
+4. **Memakai relay.** Kalau jaringan menutup jalur langsung, keduanya tersambung ke `hbbr`, yang meneruskan data terenkripsi apa adanya.
+5. **Memeriksa izin.** Komputer tujuan meminta password atau persetujuan orang di depannya. Setelah itu layar baru dikirim.
 
 </details>
 
@@ -109,6 +107,14 @@ sequenceDiagram
 <br><br>
 <img src="assets/layar-file.png" width="100%" alt="Prototipe kirim file, 67 persen">
 </details>
+
+### Terang dan gelap
+
+Tiap layar dirancang untuk kedua mode, dan kontras teksnya di atas standar WCAG AA. Gambar di halaman ini juga ikut mode GitHub-mu.
+
+<p align="center">
+  <a href="https://gifarikemal.github.io/SuriotaDesk/"><img src="assets/mode-id.svg" width="680" alt="Jendela SuriotaDesk berganti dari mode terang ke mode gelap"></a>
+</p>
 
 Aturan warna, huruf, dan geraknya ada di [STYLING.md](STYLING.md).
 
@@ -218,10 +224,12 @@ Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat serve
 
 ## Update
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/alur-update-id-gelap.svg">
-  <img src="assets/alur-update-id-terang.svg" width="100%" alt="RustDesk rilis, dipasangi patch, dibangun GitHub Actions, dicek pemilik, lalu sampai ke perangkat">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/alur-update-id-gelap.svg">
+    <img src="assets/alur-update-id-terang.svg" width="640" alt="RustDesk rilis, dipasangi patch, dibangun GitHub Actions, dicek pemilik, lalu sampai ke perangkat">
+  </picture>
+</p>
 
 **Rancangan, belum dinyalakan.** Rilis RustDesk baru dipasangi patch kita dan dibangun ulang. Update baru dikirim ke perangkat setelah pemilik mencobanya dan menekan terbit. File *Pre-release* sudah bisa diunduh sebelum pemeriksaan itu.
 
@@ -249,16 +257,12 @@ Branch `main` berisi patch, ikon, dan skrip, **bukan source aplikasinya**. Sourc
 <details>
 <summary><b>Isi repo dan alur build</b></summary>
 
-```mermaid
-flowchart LR
-    U["rustdesk/rustdesk<br>tag 1.5.5"] --> P["prepare.py"]
-    X["suriota.patch<br>kode"] --> P
-    M["merek/<br>ikon dan logo"] --> P
-    P --> T["tag 1.5.5<br>source lengkap"]
-    T --> B["GitHub Actions<br>.exe .deb .apk"]
-    B --> R["Pre-release"]
-    R -->|"pemilik menerbitkan"| L["Rilis resmi"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/alur-build-id-gelap.svg">
+    <img src="assets/alur-build-id-terang.svg" width="600" alt="Source RustDesk ditambah patch dan ikon, menjadi tag, dibangun GitHub Actions, lalu dirilis">
+  </picture>
+</p>
 
 | Lokasi | Isi |
 |---|---|
@@ -314,8 +318,53 @@ Laporan masalah dan saran paling membantu kami sekarang, terutama dari perangkat
 > [!CAUTION]
 > Pakai hanya di perangkat milikmu atau yang pemiliknya memberi izin. Menguasai komputer orang lain tanpa izin melanggar hukum.
 
-## Lisensi dan asal-usul
+## Lisensi dan hak cipta
 
-SuriotaDesk adalah turunan [RustDesk](https://github.com/rustdesk/rustdesk), hak cipta Purslane Tech Pte. Ltd. dan para kontributornya, dengan perubahan oleh PT Surya Inovasi Prioritas (SURIOTA). Keduanya berlisensi [GNU AGPL-3.0](LICENSE): kalau kamu membagikan versi ubahanmu, sertakan source-nya. SuriotaDesk bukan produk resmi RustDesk dan tidak didukung oleh mereka.
+SuriotaDesk adalah turunan [RustDesk](https://github.com/rustdesk/rustdesk) dan memakai lisensi yang sama, [GNU AGPL-3.0](LICENSE).
 
-Huruf [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) oleh Tokotype, lisensi SIL OFL 1.1.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/lisensi-id-gelap.svg">
+    <img src="assets/lisensi-id-terang.svg" width="640" alt="Boleh dipakai gratis, diubah, dan dibagikan. Wajib menyertakan source versi ubahan serta mempertahankan hak cipta dan lisensi. Tidak termasuk nama dan emblem SuriotaDesk, dan tidak ada garansi">
+  </picture>
+</p>
+
+| Bagian | Hak cipta | Lisensi |
+|---|---|---|
+| Aplikasi, protokol, dan skrip di `publish/` | Purslane Tech Pte. Ltd. dan [kontributor RustDesk](https://github.com/rustdesk/rustdesk/graphs/contributors) | [AGPL-3.0](LICENSE) |
+| Patch, skrip lain, dan dokumentasi di repo ini | (c) 2026 PT Surya Inovasi Prioritas (SURIOTA) | [AGPL-3.0](LICENSE) |
+| Nama dan emblem SuriotaDesk | (c) 2026 PT Surya Inovasi Prioritas (SURIOTA) | tidak ikut dilisensikan |
+| Server `hbbs` dan `hbbr` | Purslane Tech Pte. Ltd. dan [kontributornya](https://github.com/rustdesk/rustdesk-server) | [AGPL-3.0](https://github.com/rustdesk/rustdesk-server/blob/master/LICENSE), diunduh terpisah |
+| Huruf Plus Jakarta Sans | [Tokotype](https://github.com/tokotype/PlusJakartaSans) | [SIL OFL 1.1](https://openfontlicense.org) |
+| Huruf JetBrains Mono, di situs prototipe | [JetBrains](https://github.com/JetBrains/JetBrainsMono) | [SIL OFL 1.1](https://openfontlicense.org) |
+| Library pihak ketiga | pemiliknya masing-masing | tercatat di `rustdesk.sbom.json` pada [halaman rilis](https://github.com/GifariKemal/SuriotaDesk/releases) |
+
+<details>
+<summary><b>Kalau kamu ingin membagikan versi ubahanmu</b></summary>
+
+1. Sertakan source lengkapnya, atau tautan ke sana, bersama file yang kamu bagikan.
+2. Pakai lisensi AGPL-3.0 juga, dan biarkan pemberitahuan hak cipta yang sudah ada.
+3. Tulis bahwa kamu mengubahnya dan kapan.
+4. Kalau orang lain memakai versimu lewat jaringan, mereka juga berhak mendapat source-nya (pasal 13).
+5. Ganti nama dan emblemnya dengan milikmu. Menyebut "berbasis SuriotaDesk" boleh.
+
+Memakainya di dalam perusahaan tanpa membagikannya tidak mewajibkan kamu membuka source. Ringkasan ini bukan nasihat hukum, yang berlaku adalah teks [LICENSE](LICENSE).
+
+</details>
+
+RustDesk adalah nama milik pemiliknya. SuriotaDesk bukan produk resmi RustDesk dan tidak didukung oleh mereka.
+
+---
+
+<p align="center">
+  <a href="https://gifarikemal.github.io/SuriotaDesk/"><img src="docs/jembatan/svg/ikon.svg" width="56" alt="Emblem SuriotaDesk"></a>
+</p>
+<p align="center">
+  <a href="https://suriota.com">suriota.com</a> |
+  <a href="https://github.com/GifariKemal/SuriotaDesk/releases">Rilis</a> |
+  <a href="STYLING.md">Panduan tampilan</a> |
+  <a href="CONTRIBUTING.md">Ikut membantu</a> |
+  <a href="SECURITY.md">Lapor celah keamanan</a> |
+  <a href="LICENSE">Lisensi</a>
+</p>
+<p align="center"><sub>Hak cipta (c) 2026 PT Surya Inovasi Prioritas (SURIOTA), Batam, Indonesia. Berbasis RustDesk, hak cipta Purslane Tech Pte. Ltd.</sub></p>

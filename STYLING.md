@@ -8,10 +8,12 @@ Satu gagasan menentukan semuanya: **dua layar dan jembatan di antaranya**. Batam
 
 ## Emblem
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/emblem-gelap.svg">
-  <img src="assets/emblem-terang.svg" width="100%" alt="Emblem dibangun: layar kecil, jembatan, layar besar, lalu kursor">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/emblem-gelap.svg">
+    <img src="assets/emblem-terang.svg" width="600" alt="Emblem dibangun: layar kecil, jembatan, layar besar, lalu kursor">
+  </picture>
+</p>
 
 Ukuran di gambar memakai kanvas 512 x 512 dengan sudut ubin 118.
 
@@ -26,10 +28,12 @@ Nama merek ditulis satu kata: **Suriota** ExtraBold, Desk SemiBold. Di kalimat b
 
 ## Warna
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/warna-gelap.svg">
-  <img src="assets/warna-terang.svg" width="100%" alt="Laut 12355B, Ombak 1C5FA8, Senja F2643D, Fajar FF8A5C, Malam 0C1826">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/warna-gelap.svg">
+    <img src="assets/warna-terang.svg" width="600" alt="Laut 12355B, Ombak 1C5FA8, Senja F2643D, Fajar FF8A5C, Malam 0C1826">
+  </picture>
+</p>
 
 Aturan terpenting: **oranye hanya untuk sambungan**. Kalau ada oranye di layar, artinya ada jembatan. Karena itu oranye tidak dipakai untuk tombol, peringatan, atau hiasan.
 
@@ -56,12 +60,20 @@ Di emblem, kontras jembatan ke ubin biru 2,8. Bentuknya tetap terbaca karena ked
 
 </details>
 
+### Terang dan gelap
+
+<p align="center"><img src="assets/mode-id.svg" width="640" alt="Jendela SuriotaDesk berganti dari mode terang ke mode gelap"></p>
+
+Mode gelap bukan warna terang yang dibalik. Latarnya biru tua, bukan hitam, supaya teks putih tidak silau. Tombol utama menjadi biru muda dengan teks gelap, dan jembatan memakai Fajar yang lebih terang.
+
 ## Huruf
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/huruf-gelap.svg">
-  <img src="assets/huruf-terang.svg" width="100%" alt="Plus Jakarta Sans ExtraBold untuk judul, SemiBold untuk tombol dan nama, Medium untuk keterangan">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/huruf-gelap.svg">
+    <img src="assets/huruf-terang.svg" width="600" alt="Plus Jakarta Sans ExtraBold untuk judul, SemiBold untuk tombol dan nama, Medium untuk keterangan">
+  </picture>
+</p>
 
 **Plus Jakarta Sans**, dibuat studio Indonesia Tokotype, lisensi OFL.
 
@@ -79,10 +91,12 @@ Di emblem, kontras jembatan ke ubin biru 2,8. Bentuknya tetap terbaca karena ked
 
 ## Status sambungan
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/status-gelap.svg">
-  <img src="assets/status-terang.svg" width="100%" alt="Online, menyambung, menunggu gambar, tersambung, dan offline">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/status-gelap.svg">
+    <img src="assets/status-terang.svg" width="600" alt="Online, menyambung, menunggu gambar, tersambung, dan offline">
+  </picture>
+</p>
 
 - Status selalu punya kata dan bentuk, tidak hanya warna. Offline memakai lingkaran kosong.
 - Selama menyambung, tinggi baris dan posisi tombol tidak berubah, supaya tidak salah klik.
@@ -145,6 +159,8 @@ GitHub menampilkan SVG sebagai gambar biasa. CSS di dalamnya jalan, tapi script 
 3. Tiap gambar punya `alt` yang menceritakan isinya.
 4. Keadaan tanpa animasi adalah keadaan akhir, sehingga gambarnya tetap lengkap.
 5. Satu file SVG di bawah 40 KB.
+6. Kanvas selebar 760 dengan teks minimal 21, supaya terbaca di HP. Hero 960.
+7. Diagram dibuat sebagai SVG, bukan Mermaid. Aplikasi GitHub di HP hanya menampilkan kode Mermaid.
 
 ```html
 <picture>
