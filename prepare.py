@@ -42,6 +42,25 @@ def merek():
     git("add", "-f", "--", *sorted(baru))  # .gitignore upstream mengabaikan logo.png dan variannya
 
 
+def unzip_windows():
+    """Image windows-2022 GitHub tidak lagi berisi unzip (Des 2026), jadi flutter-action gagal diam-diam. Sama dengan perbaikan di master RustDesk."""
+    f = ".github/workflows/flutter-build.yml"
+    if "Ensure unzip is available" in (BUILD / f).read_bytes().decode():
+        return  # rilis upstream sudah memuatnya
+    awal = "      - name: Install flutter\n        id: flutter\n"
+    if (BUILD / f).read_bytes().decode().count(awal) != 1:
+        sys.exit(f"{f}: langkah Install flutter untuk Windows berubah. Perbarui unzip_windows().")
+    edit(f, [(awal, """      - name: Ensure unzip is available for Flutter
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+            echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"
+          fi
+
+""" + awal)])
+
+
 def main():
     tag = sys.argv[1]
     cfg = json.loads((HERE / "config.json").read_text())
@@ -60,6 +79,7 @@ def main():
     git("checkout", "-q", "--orphan", "suriota")  # tanpa riwayat: clone dangkal tidak bisa di-push
     git("apply", "--index", str(HERE / "suriota.patch"))
     merek()
+    unzip_windows()
     git("rm", "-qf", "flutter/build_fdroid.sh", ".github/workflows/fdroid.yml")  # F-Droid tidak dipakai, dan memicu false positive secret-scan
 
     owner, repo = cfg["repo"].split("/")
