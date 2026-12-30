@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:uji_tampilan/suriota.dart';
 
 const _perangkat = [
-  ('ROG', 'Windows, kantor@ROG', '235 804 119', 'Windows', true),
-  ('Xiaomi 15', 'Android', '771 320 648', 'Android', true),
-  ('PC kantor lantai dua dekat ruang rapat besar', 'Windows, admin@PC-KANTOR', '406 918 253', 'Windows', true),
-  ('Laptop workshop', 'Linux, teknisi@workshop', '598 137 402', 'Linux', false),
-  ('Server gudang', 'Linux', '318 552 907', 'Linux', true),
+  ('ROG', 'kantor@ROG', '235 804 119', 'Windows', true),
+  ('Xiaomi 15', '', '771 320 648', 'Android', true),
+  ('PC kantor lantai dua dekat ruang rapat besar', 'admin@PC-KANTOR', '406 918 253', 'Windows', true),
+  ('Laptop workshop', 'teknisi@workshop', '598 137 402', 'Linux', false),
+  ('Server gudang', '', '318 552 907', 'Linux', true),
 ];
 
 Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
@@ -25,7 +25,8 @@ Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
           width: sempit ? 236 : 288,
           color: w.latar2,
           padding: const EdgeInsets.fromLTRB(24, 24, 12, 16),
-          child: SdPerangkatIni(
+          child: Column(children: [
+            Expanded(child: SingleChildScrollView(child: SdPerangkatIni(
             judul: 'Perangkat ini',
             penjelasan: 'Bagikan ID dan password ini kalau kamu butuh bantuan.',
             id: '482 160 735',
@@ -38,7 +39,11 @@ Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
             onSalinPassword: () {},
             onSegar: () {},
             onUbah: () {},
-          ),
+          ))),
+          const Align(alignment: Alignment.centerLeft, child: SdStatus(online: true, label: 'Siap menerima sambungan')),
+          const SizedBox(height: 6),
+          Align(alignment: Alignment.centerLeft, child: SdTombolIkon('atur', tooltip: 'Pengaturan', label: 'Pengaturan', onPressed: () {})),
+          ]),
         ),
         Container(width: 1, color: w.garis),
         Expanded(
@@ -73,14 +78,14 @@ Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
                     : ListView(children: [
                         for (final (i, p) in _perangkat.indexed)
                           SdBarisPerangkat(
-                            nama: p.$1, keterangan: p.$2, id: p.$3, platform: p.$4, online: p.$5,
+                            nama: p.$1, keterangan: p.$4, rincian: p.$2, id: p.$3, platform: p.$4, online: p.$5,
                             labelStatus: p.$5 ? 'Online' : 'Offline',
                             labelSambung: 'Sambungkan', labelBerkas: 'File', labelTerminal: 'Terminal',
                             onSambung: () {},
                             onBerkas: p.$5 ? () {} : null,
                             onTerminal: p.$5 ? () {} : null,
                             disorot: i == 1,
-                            tag: i == 0 ? const [Color(0xFF1B7F45), Color(0xFFF2B857)] : const [],
+                            tag: i == 0 ? const [('kantor', Color(0xFF1B7F45)), ('uji', Color(0xFFF2B857))] : const [],
                             lain: SdTombolIkon('lain', tooltip: 'Lainnya', onPressed: () {}),
                           ),
                       ]),

@@ -262,7 +262,7 @@ index 21c9a58..8eecbff 100644
      ),
    ).marginOnly(top: 6);
 diff --git a/flutter/lib/common/widgets/peer_card.dart b/flutter/lib/common/widgets/peer_card.dart
-index c1e9883..d651443 100644
+index c1e9883..323af68 100644
 --- a/flutter/lib/common/widgets/peer_card.dart
 +++ b/flutter/lib/common/widgets/peer_card.dart
 @@ -2,6 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
@@ -282,7 +282,7 @@ index c1e9883..d651443 100644
  
  bool? hideUsernameOnCard;
  
-@@ -94,8 +95,76 @@ class _PeerCardState extends State<_PeerCard>
+@@ -94,8 +95,78 @@ class _PeerCardState extends State<_PeerCard>
          ));
    }
  
@@ -303,32 +303,34 @@ index c1e9883..d651443 100644
 +        : peer.hostname.isNotEmpty
 +            ? peer.hostname
 +            : formatID(peer.id);
-+    final keterangan = [
-+      peer.platform,
++    final rincian = [
 +      if (host.isNotEmpty && host != nama) host,
 +      if (_showNote(peer)) peer.note,
-+    ].where((e) => e.isNotEmpty).join(', ');
++    ].join(', ');
 +    return MouseRegion(
 +      onEnter: (_) => _disorot.value = true,
 +      onExit: (_) => _disorot.value = false,
 +      child: gestureDetector(
 +        child: Tooltip(
-+          message: peer.tags.isNotEmpty
-+              ? '${translate('Tags')}: ${peer.tags.join(', ')}'
-+              : '',
++          message: [
++            if (rincian.isNotEmpty) rincian,
++            if (peer.tags.isNotEmpty)
++              '${translate('Tags')}: ${peer.tags.join(', ')}',
++          ].join('\n'),
 +          child: Obx(() => SdBarisPerangkat(
 +                nama: nama,
-+                keterangan: keterangan,
++                keterangan: peer.platform,
++                rincian: rincian,
 +                id: formatID(peer.id),
 +                platform: peer.platform,
 +                online: peer.online,
 +                disorot:
 +                    _disorot.value || peerTabModel.isPeerSelected(peer.id),
 +                berkunci: _shouldBuildPasswordIcon(peer),
-+                tag: _frontN(peer.tags, 5)
-+                    .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
-+                    .toList()
-+                    .cast<Color>(),
++                tag: [
++                  for (final t in _frontN(peer.tags, 2))
++                    ('$t', gFFI.abModel.getCurrentAbTagColor(t))
++                ],
 +                labelStatus: translate(peer.online ? 'Online' : 'Offline'),
 +                labelSambung: translate('Connect'),
 +                labelBerkas: translate('File'),
@@ -674,7 +676,7 @@ index d5facfa..7fb0116 100644
    }
  }
 diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
-index 9fd123e..0e89e27 100644
+index 9fd123e..b8352a9 100644
 --- a/flutter/lib/desktop/pages/desktop_home_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_home_page.dart
 @@ -5,6 +5,7 @@ import 'dart:convert';
@@ -709,7 +711,7 @@ index 9fd123e..0e89e27 100644
        FutureBuilder<Widget>(
          future: Future.value(
              Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
-@@ -126,23 +120,45 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+@@ -126,23 +120,51 @@ class _DesktopHomePageState extends State<DesktopHomePage>
        ]);
      }
      final textColor = Theme.of(context).textTheme.titleLarge?.color;
@@ -756,6 +758,12 @@ index 9fd123e..0e89e27 100644
 +                      crossAxisAlignment: CrossAxisAlignment.start,
 +                      children: [
 +                        const OnlineStatusWidget(),
++                        if (!bind.isDisableSettings())
++                          SdTombolIkon('atur',
++                                  tooltip: translate('Settings'),
++                                  label: translate('Settings'),
++                                  onPressed: DesktopTabPage.onAddSetting)
++                              .marginOnly(left: 15),
 +                        loadPowered(context).marginOnly(left: 24),
 +                      ],
 +                    ).marginOnly(right: 12, bottom: 14),
@@ -763,7 +771,7 @@ index 9fd123e..0e89e27 100644
                ],
              ),
              if (isOutgoingOnly)
-@@ -178,211 +194,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+@@ -178,211 +200,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
      );
    }
  
