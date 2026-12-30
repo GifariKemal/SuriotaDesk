@@ -1,5 +1,5 @@
 diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
-index 21c9a58..b287e07 100644
+index 21c9a58..8eecbff 100644
 --- a/flutter/lib/common.dart
 +++ b/flutter/lib/common.dart
 @@ -29,6 +29,7 @@ import 'package:window_manager/window_manager.dart';
@@ -244,6 +244,23 @@ index 21c9a58..b287e07 100644
      ),
      popupMenuTheme: PopupMenuThemeData(
          shape: RoundedRectangleBorder(
+@@ -3781,14 +3790,14 @@ Widget loadPowered(BuildContext context) {
+         launchUrl(Uri.parse('https://rustdesk.com'));
+       },
+       child: Opacity(
+-          opacity: 0.5,
++          opacity: 0.8,
+           child: Text(
+             translate("powered_by_me"),
+             overflow: TextOverflow.clip,
+             style: Theme.of(context)
+                 .textTheme
+                 .bodySmall
+-                ?.copyWith(fontSize: 9, decoration: TextDecoration.underline),
++                ?.copyWith(fontSize: 12, decoration: TextDecoration.underline),
+           )),
+     ),
+   ).marginOnly(top: 6);
 diff --git a/flutter/lib/common/widgets/peer_card.dart b/flutter/lib/common/widgets/peer_card.dart
 index c1e9883..d651443 100644
 --- a/flutter/lib/common/widgets/peer_card.dart
