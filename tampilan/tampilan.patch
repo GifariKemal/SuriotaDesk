@@ -362,7 +362,7 @@ index c1e9883..323af68 100644
        BoxDecoration(
          border: Border.all(color: Colors.transparent, width: _borderWidth),
 diff --git a/flutter/lib/common/widgets/peer_tab_page.dart b/flutter/lib/common/widgets/peer_tab_page.dart
-index 2bda4b6..cd2846a 100644
+index 2bda4b6..23b6a7f 100644
 --- a/flutter/lib/common/widgets/peer_tab_page.dart
 +++ b/flutter/lib/common/widgets/peer_tab_page.dart
 @@ -2,6 +2,7 @@ import 'dart:ui' as ui;
@@ -398,7 +398,21 @@ index 2bda4b6..cd2846a 100644
          _createPeersView(),
        ],
      );
-@@ -158,6 +165,21 @@ class _PeerTabPageState extends State<PeerTabPage>
+@@ -138,7 +145,12 @@ class _PeerTabPageState extends State<PeerTabPage>
+   Widget _createSwitchBar(BuildContext context) {
+     final model = Provider.of<PeerTabModel>(context);
+     var counter = -1;
+-    return ReorderableListView(
++    // Tab yang tidak dipilih menjadi ikon kalau semua tulisannya tidak muat.
++    return LayoutBuilder(builder: (context, batas) {
++      final ringkas =
++          batas.maxWidth < 126.0 * model.visibleEnabledOrderedIndexs.length;
++      counter = -1;
++      return ReorderableListView(
+         buildDefaultDragHandles: false,
+         onReorder: model.reorder,
+         scrollDirection: Axis.horizontal,
+@@ -158,6 +170,22 @@ class _PeerTabPageState extends State<PeerTabPage>
              bottom: BorderSide(width: 2, color: color!),
            ));
            counter += 1;
@@ -409,6 +423,7 @@ index 2bda4b6..cd2846a 100644
 +                child: SdTab(
 +                    label: model.tabTooltip(t),
 +                    dipilih: selected,
++                    ikon: ringkas && !selected ? model.tabIcon(t) : null,
 +                    onTap: isOptionFixed(kOptionPeerTabIndex)
 +                        ? null
 +                        : () async {
@@ -420,7 +435,15 @@ index 2bda4b6..cd2846a 100644
            return ReorderableDragStartListener(
                key: ValueKey(t),
                index: counter,
-@@ -206,7 +228,7 @@ class _PeerTabPageState extends State<PeerTabPage>
+@@ -184,6 +212,7 @@ class _PeerTabPageState extends State<PeerTabPage>
+                     ),
+                   )));
+         }).toList());
++    });
+   }
+ 
+   Widget _createPeersView() {
+@@ -206,7 +235,7 @@ class _PeerTabPageState extends State<PeerTabPage>
      }
      return Expanded(
          child: child.marginSymmetric(
@@ -494,7 +517,7 @@ index 938f954..ded218e 100644
                        )
                      : DynamicGridView.builder(
 diff --git a/flutter/lib/desktop/pages/connection_page.dart b/flutter/lib/desktop/pages/connection_page.dart
-index d5facfa..7fb0116 100644
+index d5facfa..e33cef1 100644
 --- a/flutter/lib/desktop/pages/connection_page.dart
 +++ b/flutter/lib/desktop/pages/connection_page.dart
 @@ -5,6 +5,7 @@ import 'dart:convert';
@@ -505,16 +528,62 @@ index d5facfa..7fb0116 100644
  import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
  import 'package:flutter_hbb/consts.dart';
  import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
-@@ -38,7 +39,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
+@@ -38,16 +39,6 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
    Timer? _updateTimer;
  
    double get em => 14.0;
 -  double? get height => bind.isIncomingOnly() ? null : em * 3;
-+  double? get height => bind.isIncomingOnly() ? null : em * 2.4;
+-
+-  void onUsePublicServerGuide() {
+-    const url = "https://rustdesk.com/pricing";
+-    canLaunchUrlString(url).then((can) {
+-      if (can) {
+-        launchUrlString(url);
+-      }
+-    });
+-  }
  
-   void onUsePublicServerGuide() {
-     const url = "https://rustdesk.com/pricing";
-@@ -121,14 +122,13 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
+   @override
+   void initState() {
+@@ -78,37 +69,6 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
+               .marginOnly(left: em),
+         );
+ 
+-    setupServerWidget() => Flexible(
+-          child: Offstage(
+-            offstage: !(!_svcStopped.value &&
+-                stateGlobal.svcStatus.value == SvcStatus.ready &&
+-                _svcIsUsingPublicServer.value),
+-            child: Row(
+-              crossAxisAlignment: CrossAxisAlignment.center,
+-              children: [
+-                Text(', ', style: TextStyle(fontSize: em)),
+-                Flexible(
+-                  child: InkWell(
+-                    onTap: onUsePublicServerGuide,
+-                    child: Row(
+-                      children: [
+-                        Flexible(
+-                          child: Text(
+-                            translate('setup_server_tip'),
+-                            style: TextStyle(
+-                                decoration: TextDecoration.underline,
+-                                fontSize: em),
+-                          ),
+-                        ),
+-                      ],
+-                    ),
+-                  ),
+-                )
+-              ],
+-            ),
+-          ),
+-        );
+-
+     basicWidget() => Row(
+           crossAxisAlignment: CrossAxisAlignment.center,
+           children: [
+@@ -121,24 +81,19 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                          stateGlobal.svcStatus.value == SvcStatus.connecting
                      ? kColorWarn
                      : (stateGlobal.svcStatus.value == SvcStatus.ready
@@ -534,8 +603,40 @@ index d5facfa..7fb0116 100644
 +                : Flexible(child: _buildConnStatusMsg()),
              // stop
              if (!isIncomingOnly) startServiceWidget(),
-             // ready && public
-@@ -313,14 +313,12 @@ class _ConnectionPageState extends State<ConnectionPage>
+-            // ready && public
+-            // No need to show the guide if is custom client.
+-            if (!isIncomingOnly) setupServerWidget(),
+           ],
+         );
+ 
+     return Container(
+-      height: height,
+       child: Obx(() => isIncomingOnly
+           ? Column(
+               children: [
+@@ -149,7 +104,20 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
+                     .marginOnly(top: 2.0, left: 22.0),
+               ],
+             )
+-          : basicWidget()),
++          : Column(
++              crossAxisAlignment: CrossAxisAlignment.start,
++              children: [
++                basicWidget(),
++                if (!_svcStopped.value &&
++                    stateGlobal.svcStatus.value == SvcStatus.ready)
++                  Text(
++                    translate(_svcIsUsingPublicServer.value
++                        ? 'Via the public RustDesk server'
++                        : 'Via your own server'),
++                    style: sdTeks(13, SdWarna.of(context).redup),
++                  ).marginOnly(left: 41, top: 2),
++              ],
++            )),
+     ).paddingOnly(right: isIncomingOnly ? 8 : 0);
+   }
+ 
+@@ -313,14 +281,12 @@ class _ConnectionPageState extends State<ConnectionPage>
                children: [
                  Flexible(child: _buildRemoteIDTextField(context)),
                ],
@@ -554,7 +655,7 @@ index d5facfa..7fb0116 100644
        ],
      );
    }
-@@ -378,17 +376,14 @@ class _ConnectionPageState extends State<ConnectionPage>
+@@ -378,17 +344,14 @@ class _ConnectionPageState extends State<ConnectionPage>
    /// UI for the remote ID TextField.
    /// Search for a peer.
    Widget _buildRemoteIDTextField(BuildContext context) {
@@ -579,7 +680,7 @@ index d5facfa..7fb0116 100644
                children: [
                  Expanded(
                      child: RawAutocomplete<Peer>(
-@@ -455,9 +450,10 @@ class _ConnectionPageState extends State<ConnectionPage>
+@@ -455,9 +418,10 @@ class _ConnectionPageState extends State<ConnectionPage>
                            keyboardType: TextInputType.visiblePassword,
                            focusNode: fieldFocusNode,
                            style: const TextStyle(
@@ -592,7 +693,7 @@ index d5facfa..7fb0116 100644
                            ),
                            maxLines: 1,
                            cursorColor:
-@@ -465,11 +461,22 @@ class _ConnectionPageState extends State<ConnectionPage>
+@@ -465,11 +429,22 @@ class _ConnectionPageState extends State<ConnectionPage>
                            decoration: InputDecoration(
                                filled: false,
                                counterText: '',
@@ -619,7 +720,7 @@ index d5facfa..7fb0116 100644
                            controller: fieldTextEditingController,
                            inputFormatters: [IDTextInputFormatter()],
                            onChanged: (v) {
-@@ -549,25 +556,18 @@ class _ConnectionPageState extends State<ConnectionPage>
+@@ -549,25 +524,18 @@ class _ConnectionPageState extends State<ConnectionPage>
                    },
                  )),
                ],
@@ -653,7 +754,7 @@ index d5facfa..7fb0116 100644
                      borderRadius: BorderRadius.circular(8),
                    ),
                    child: Center(
-@@ -578,9 +578,9 @@ class _ConnectionPageState extends State<ConnectionPage>
+@@ -578,9 +546,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                                child: _menuOpen.value
                                    ? Transform.rotate(
                                        angle: pi,
@@ -665,7 +766,7 @@ index d5facfa..7fb0116 100644
                                onTapDown: (e) {
                                  offset = e.globalPosition;
                                },
-@@ -660,9 +660,6 @@ class _ConnectionPageState extends State<ConnectionPage>
+@@ -660,9 +628,6 @@ class _ConnectionPageState extends State<ConnectionPage>
              ),
            ],
          ),
@@ -676,7 +777,7 @@ index d5facfa..7fb0116 100644
    }
  }
 diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
-index 9fd123e..4118bd6 100644
+index 9fd123e..e4e5459 100644
 --- a/flutter/lib/desktop/pages/desktop_home_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_home_page.dart
 @@ -5,6 +5,7 @@ import 'dart:convert';
@@ -905,8 +1006,10 @@ index 9fd123e..4118bd6 100644
 -      ),
 -      onHover: (value) => hover.value = value,
 -    );
--  }
--
++      );
++    }).paddingOnly(left: 24, right: 12, top: 24, bottom: 16);
+   }
+ 
 -  buildPasswordBoard(BuildContext context) {
 -    return ChangeNotifierProvider.value(
 -        value: gFFI.serverModel,
@@ -915,10 +1018,8 @@ index 9fd123e..4118bd6 100644
 -            return buildPasswordBoard2(context, model);
 -          },
 -        ));
-+      );
-+    }).paddingOnly(left: 24, right: 12, top: 24, bottom: 16);
-   }
- 
+-  }
+-
 -  buildPasswordBoard2(BuildContext context, ServerModel model) {
 -    RxBool refreshHover = false.obs;
 -    RxBool editHover = false.obs;
@@ -1020,6 +1121,116 @@ index 9fd123e..4118bd6 100644
      );
    }
  
+@@ -616,99 +475,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+       }
+     }
+ 
+-    return Stack(
+-      children: [
+-        Container(
+-          margin: EdgeInsets.fromLTRB(
+-              0, marginTop, 0, bind.isIncomingOnly() ? marginTop : 0),
+-          child: Container(
+-              decoration: BoxDecoration(
+-                  gradient: LinearGradient(
+-                begin: Alignment.centerLeft,
+-                end: Alignment.centerRight,
+-                colors: [
+-                  Color.fromARGB(255, 226, 66, 188),
+-                  Color.fromARGB(255, 244, 114, 124),
+-                ],
+-              )),
+-              padding: EdgeInsets.all(20),
+-              child: Column(
+-                  mainAxisAlignment: MainAxisAlignment.start,
+-                  crossAxisAlignment: CrossAxisAlignment.start,
+-                  children: (title.isNotEmpty
+-                          ? <Widget>[
+-                              Center(
+-                                  child: Text(
+-                                translate(title),
+-                                style: TextStyle(
+-                                    color: Colors.white,
+-                                    fontWeight: FontWeight.bold,
+-                                    fontSize: 15),
+-                              ).marginOnly(bottom: 6)),
+-                            ]
+-                          : <Widget>[]) +
+-                      <Widget>[
+-                        if (content.isNotEmpty)
+-                          Text(
+-                            translate(content),
+-                            style: TextStyle(
+-                                height: 1.5,
+-                                color: Colors.white,
+-                                fontWeight: FontWeight.normal,
+-                                fontSize: 13),
+-                          ).marginOnly(bottom: 20)
+-                      ] +
+-                      (btnText.isNotEmpty
+-                          ? <Widget>[
+-                              Row(
+-                                  mainAxisAlignment: MainAxisAlignment.center,
+-                                  children: [
+-                                    FixedWidthButton(
+-                                      width: 150,
+-                                      padding: 8,
+-                                      isOutline: true,
+-                                      text: translate(btnText),
+-                                      textColor: Colors.white,
+-                                      borderColor: Colors.white,
+-                                      textSize: 20,
+-                                      radius: 10,
+-                                      onTap: onPressed,
+-                                    )
+-                                  ])
+-                            ]
+-                          : <Widget>[]) +
+-                      (help != null
+-                          ? <Widget>[
+-                              Center(
+-                                  child: InkWell(
+-                                      onTap: () async =>
+-                                          await launchUrl(Uri.parse(link!)),
+-                                      child: Text(
+-                                        translate(help),
+-                                        style: TextStyle(
+-                                            decoration:
+-                                                TextDecoration.underline,
+-                                            color: Colors.white,
+-                                            fontSize: 12),
+-                                      )).marginOnly(top: 6)),
+-                            ]
+-                          : <Widget>[]))),
+-        ),
+-        if (closeButton != null && closeButton == true)
+-          Positioned(
+-            top: 18,
+-            right: 0,
+-            child: IconButton(
+-              icon: Icon(
+-                Icons.close,
+-                color: Colors.white,
+-                size: 20,
+-              ),
+-              onPressed: closeCard,
+-            ),
+-          ),
+-      ],
+-    );
++    return SdKartu(
++      judul: translate(title),
++      isi: translate(content),
++      tombol: translate(btnText),
++      onTombol: onPressed,
++      bantuan: help == null ? '' : translate(help),
++      onBantuan: link == null ? null : () => launchUrl(Uri.parse(link)),
++      labelTutup: translate('Close'),
++      onTutup: closeButton == true ? closeCard : null,
++    ).paddingOnly(left: 16, right: 16, top: marginTop / 2, bottom: 12);
+   }
+ 
+   @override
 diff --git a/flutter/lib/desktop/widgets/tabbar_widget.dart b/flutter/lib/desktop/widgets/tabbar_widget.dart
 index 76c9316..64fef19 100644
 --- a/flutter/lib/desktop/widgets/tabbar_widget.dart
@@ -1092,7 +1303,7 @@ index 49bd597..cf96222 100644
        fonts:
          - asset: assets/gestures.ttf
 diff --git a/src/lang/id.rs b/src/lang/id.rs
-index c72f333..12160cf 100644
+index c72f333..7a142ad 100644
 --- a/src/lang/id.rs
 +++ b/src/lang/id.rs
 @@ -2,12 +2,12 @@ lazy_static::lazy_static! {
@@ -1112,15 +1323,26 @@ index c72f333..12160cf 100644
          ("Enable service", "Aktifkan Layanan"),
          ("Start service", "Mulai Layanan"),
          ("Service is running", "Layanan berjalan"),
-@@ -16,7 +16,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+@@ -16,8 +16,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
          ("Control Remote Desktop", "Lakukan Kontrol PC dari jarak jauh"),
          ("Transfer file", "Transfer File"),
          ("Connect", "Sambungkan"),
 -        ("Recent sessions", "Sesi Terkini"),
+-        ("Address book", "Buku Alamat"),
 +        ("Recent sessions", "Terakhir dipakai"),
-         ("Address book", "Buku Alamat"),
++        ("Address book", "Buku alamat"),
          ("Confirmation", "Konfirmasi"),
          ("TCP tunneling", "Tunneling TCP"),
+         ("Remove", "Hapus"),
+@@ -145,7 +145,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Failed to make direct connection to remote desktop", "Gagal membuat koneksi langsung ke desktop jarak jauh"),
+         ("Set Password", "Tetapkan kata sandi"),
+         ("OS Password", "Kata Sandi OS"),
+-        ("install_tip", "Karena UAC, RustDesk tidak dapat bekerja dengan baik sebagai sisi remote dalam beberapa kasus. Untuk menghindari UAC, silakan klik tombol di bawah ini untuk menginstal RustDesk ke sistem."),
++        ("install_tip", "Pasang aplikasi supaya komputer ini bisa dikendalikan penuh, termasuk saat Windows meminta izin admin."),
+         ("Click to upgrade", "Klik untuk upgrade"),
+         ("Configure", "Konfigurasi"),
+         ("config_acc", "Agar bisa mengontrol Desktopmu dari jarak jauh, kamu harus memberikan izin \"Aksesibilitas\" untuk RustDesk."),
 @@ -183,7 +183,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
          ("Relayed and encrypted connection", "Koneksi relay dan terenkripsi"),
          ("Direct and unencrypted connection", "Koneksi langsung dan tanpa enkripsi"),
@@ -1172,12 +1394,23 @@ index c72f333..12160cf 100644
          ("ID", "ID"),
          ("Grid View", "Tampilan Kotak"),
          ("List View", "Tampilan Daftar"),
-@@ -834,5 +834,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+@@ -632,7 +632,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Update client clipboard", "Perbarui papan klip klien"),
+         ("Untagged", "Tanpa tag"),
+         ("new-version-of-{}-tip", "Versi {} sudah tersedia."),
+-        ("Accessible devices", "Perangkat yang tersedia"),
++        ("Accessible devices", "Perangkat grup"),
+         ("upgrade_remote_rustdesk_client_to_{}_tip", "Silakan perbarui aplikasi RustDesk ke versi {} atau yang lebih baru pada komputer yang akan terhubung!"),
+         ("d3d_render_tip", "Ketika rendering D3D diaktifkan, layar kontrol jarak jauh bisa tampak hitam di beberapa komputer"),
+         ("Use D3D rendering", "Gunakan rendering D3D"),
+@@ -834,5 +834,10 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
          ("Enable Unicode input", "Aktifkan input Unicode"),
          ("unicode-input-tip", "Tangkap teks Unicode yang dikirim oleh alat seperti KeePassXC Auto-Type. Memerlukan sumber input 1."),
          ("Remote terminal access requires an active desktop session", "Akses terminal jarak jauh memerlukan sesi desktop yang aktif"),
 +        ("Copy", "Salin"),
 +        ("File", "File"),
++        ("Via the public RustDesk server", "Lewat server publik RustDesk"),
++        ("Via your own server", "Lewat server sendiri"),
 +        ("Copy ID and password", "Salin ID dan password"),
      ].iter().cloned().collect();
  }

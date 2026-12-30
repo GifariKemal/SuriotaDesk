@@ -13,7 +13,7 @@ const _perangkat = [
   ('Server gudang', '', '318 552 907', 'Linux', true),
 ];
 
-Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
+Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false, bool kartu = false}) {
   final w = mode == Brightness.dark ? SdWarna.gelap : SdWarna.terang;
   final sempit = lebar < 820;
   return MaterialApp(
@@ -42,6 +42,8 @@ Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
             onSegar: () {},
             onUbah: () {},
           ))),
+          if (kartu) SdKartu(isi: 'Pasang SuriotaDesk supaya komputer ini bisa dikendalikan penuh, termasuk saat Windows meminta izin admin.', tombol: 'Pasang', onTombol: () {}, onTutup: () {}, judul: 'Belum terpasang', labelTutup: 'Tutup'),
+          if (kartu) const SizedBox(height: 14),
           const Align(alignment: Alignment.centerLeft, child: SdStatus(online: true, label: 'Siap dihubungi')),
           const SizedBox(height: 6),
           Transform.translate(offset: const Offset(-9, 0), child: Align(alignment: Alignment.centerLeft, child: SdTombolIkon('atur', tooltip: 'Pengaturan', label: 'Pengaturan', onPressed: () {}))),
@@ -71,7 +73,8 @@ Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
                 child: ListView(scrollDirection: Axis.horizontal, children: [
                   SdTab(label: 'Terakhir dipakai', dipilih: true, onTap: () {}),
                   SdTab(label: 'Favorit', dipilih: false, onTap: () {}),
-                  SdTab(label: 'Di jaringan ini', dipilih: false, onTap: () {}),
+                  SdTab(label: 'Di jaringan ini', dipilih: false, ikon: kartu ? Icons.explore : null, onTap: () {}),
+                  if (kartu) SdTab(label: 'Buku alamat', dipilih: false, ikon: Icons.book, onTap: () {}),
                 ]),
               ),
               Expanded(
@@ -127,6 +130,16 @@ void main() {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       });
     }
+    testWidgets('jendela bawaan ${mode.name}', (tester) async {
+      tester.view.physicalSize = const Size(1000, 750);
+      tester.view.devicePixelRatio = 1.25;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_aplikasi(mode, 800, kosong: true, kartu: true));
+      await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('potret/${mode.name}-bawaan.png'));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    });
     testWidgets('kosong ${mode.name}', (tester) async {
       tester.view.physicalSize = const Size(900, 560);
       tester.view.devicePixelRatio = 1;

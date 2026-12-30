@@ -66,6 +66,7 @@ class SdWarna {
 }
 
 const _ikon = {
+  'tutup': 'M6 6l12 12M18 6L6 18',
   'salin': 'M9 9h11v11H9zM5 15H4V4h11v1',
   'segar': 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
   'komputer': 'M3 4h18v12H3zM8 20h8M12 16v4',
@@ -548,13 +549,74 @@ class SdPerangkatIni extends StatelessWidget {
   }
 }
 
-/// Tab berupa teks dengan garis bawah.
+/// Kartu pemberitahuan di panel kiri: pasang aplikasi, versi baru, atau galat sistem.
+class SdKartu extends StatelessWidget {
+  const SdKartu(
+      {Key? key,
+      required this.isi,
+      this.judul = '',
+      this.tombol = '',
+      this.onTombol,
+      this.bantuan = '',
+      this.onBantuan,
+      this.labelTutup = '',
+      this.onTutup})
+      : super(key: key);
+
+  final String judul, isi, tombol, bantuan, labelTutup;
+  final VoidCallback? onTombol, onBantuan, onTutup;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = SdWarna.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: w.tint,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: w.tepi.withOpacity(0.45)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (judul.isNotEmpty || onTutup != null)
+          Row(children: [
+            Expanded(
+                child: Text(judul,
+                    style: sdTeks(15, w.teks, tebal: FontWeight.w700))),
+            if (onTutup != null)
+              SdTombolIkon('tutup', tooltip: labelTutup, onPressed: onTutup),
+          ]),
+        if (isi.isNotEmpty) Text(isi, style: sdTeks(13, w.teks, tinggi: 1.45)),
+        if (tombol.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+              width: double.infinity,
+              child: SdTombol(tombol, onPressed: onTombol)),
+        ],
+        if (bantuan.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          SizedBox(
+              width: double.infinity,
+              child: SdTombol(bantuan,
+                  gaya: SdGaya.redup, onPressed: onBantuan)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Tab berupa teks dengan garis bawah. [ikon] menggantikan teks saat ruangnya kurang; labelnya tetap ada di tooltip.
 class SdTab extends StatelessWidget {
   const SdTab(
-      {Key? key, required this.label, required this.dipilih, this.onTap})
+      {Key? key,
+      required this.label,
+      required this.dipilih,
+      this.ikon,
+      this.onTap})
       : super(key: key);
 
   final String label;
+  final IconData? ikon;
   final bool dipilih;
   final VoidCallback? onTap;
 
@@ -564,7 +626,11 @@ class SdTab extends StatelessWidget {
     return Semantics(
       selected: dipilih,
       button: true,
-      child: InkWell(
+      label: ikon == null ? null : label,
+      child: Tooltip(
+        message: ikon == null ? '' : label,
+        excludeFromSemantics: true,
+        child: InkWell(
         onTap: onTap,
         hoverColor: w.latar2,
         focusColor: w.tint,
@@ -577,12 +643,15 @@ class SdTab extends StatelessWidget {
                   bottom: BorderSide(
                       width: 3,
                       color: dipilih ? w.teks : Colors.transparent))),
-          child: Text(label,
-              maxLines: 1,
-              style: sdTeks(14, dipilih ? w.teks : w.redup,
-                  tebal: dipilih ? FontWeight.w700 : FontWeight.w500)),
+          child: ikon != null
+              ? SizedBox(
+                  width: 24, child: Icon(ikon, size: 20, color: w.redup))
+              : Text(label,
+                  maxLines: 1,
+                  style: sdTeks(14, dipilih ? w.teks : w.redup,
+                      tebal: dipilih ? FontWeight.w700 : FontWeight.w500)),
         ),
-      ),
+      )),
     );
   }
 }
