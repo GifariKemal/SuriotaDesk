@@ -18,7 +18,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
     $ProgressPreference = 'SilentlyContinue'
     $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -UseBasicParsing
-    $ver = $rel.tag_name
+    $ver = $rel.tag_name -replace '-\d+$' # 1.5.5-3 = revisi kita; nama file dan versi exe tetap 1.5.5
     $asset = $rel.assets | Where-Object name -eq "rustdesk-$ver-$arch.exe"
     if (-not $asset -or $asset.digest -notmatch '^sha256:[0-9a-f]{64}$') { throw "Installer $ver tidak ditemukan di $repo." }
     $setup = "$tmp\rustdesk.exe"

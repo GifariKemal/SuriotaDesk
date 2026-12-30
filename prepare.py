@@ -73,6 +73,14 @@ def unzip_windows():
     f.write_bytes((kepala + job + isi).replace("\n", nl).encode())
 
 
+def nama_exe():
+    """Installer tidak mengganti nama exe: service dan shortcut menunjuk SuriotaDesk.exe, jadi paketnya harus berisi nama itu.
+    Folder ekstrak mengikuti nama exe, jadi versi portabel juga tidak lagi menimpa milik RustDesk resmi. MSI tetap butuh nama asli."""
+    asli, kita = "../../rustdesk/rustdesk.exe", "../../rustdesk/SuriotaDesk.exe"
+    baris = "          python3 ./generate.py -f ../../rustdesk/ -o . -e "
+    edit(".github/workflows/flutter-build.yml", [(f"{baris}{asli}\n", f"          mv {asli} {kita}\n{baris}{kita}\n          mv {kita} {asli}\n")])
+
+
 def tampilan():
     """Pasang tampilan SuriotaDesk: komponen dan font baru dari tampilan/flutter, lalu titik sambungnya di kode upstream."""
     git("apply", "--index", str(HERE / "tampilan" / "tampilan.patch"))
@@ -154,6 +162,7 @@ def main():
     merek()
     tampilan()
     unzip_windows()
+    nama_exe()
     revisi(int(m[2] or 0))
     git("rm", "-qf", "flutter/build_fdroid.sh", ".github/workflows/fdroid.yml")  # F-Droid tidak dipakai, dan memicu false positive secret-scan
 

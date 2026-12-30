@@ -26,8 +26,8 @@ INFO=$(python3 - "$T/r.json" "$A" <<'PY'
 import json, re, sys
 r = json.load(open(sys.argv[1]))
 tag = r["tag_name"]
-assert re.fullmatch(r"\d+\.\d+\.\d+", tag), tag
-a = next(a for a in r["assets"] if a["name"] == f"rustdesk-{tag}-{sys.argv[2]}.deb")
+assert re.fullmatch(r"\d+\.\d+\.\d+(-[1-9]\d*)?", tag), tag
+a = next(a for a in r["assets"] if a["name"] == f"rustdesk-{tag.split('-')[0]}-{sys.argv[2]}.deb")
 algo, sha = a["digest"].split(":")
 assert algo == "sha256" and re.fullmatch(r"[0-9a-f]{64}", sha)
 print(tag, sha, a["browser_download_url"])
@@ -37,6 +37,10 @@ read -r TAG SHA URL <<<"$INFO"
 # Update yang terputus (mati listrik, disk penuh) meninggalkan paket setengah terpasang: anggap belum terpasang
 CUR=0
 [ "$(dpkg-query -W -f '${db:Status-Status}' rustdesk 2>/dev/null || true)" = installed ] && CUR=$(dpkg-query -W -f '${Version}' rustdesk) || dpkg --configure -a || true
+# dpkg hanya mencatat x.y.z; tanpa catatan ini revisi x.y.z-N dipasang ulang tiap malam
+MARK=/var/lib/rustdesk-update.tag
+M=$(cat "$MARK" 2>/dev/null || true)
+if [ "${M%%-*}" = "$CUR" ]; then CUR=$M; fi
 dpkg --compare-versions "$TAG" gt "$CUR" || { echo "Sudah terbaru ($CUR)"; exit 0; }
 # --cm hanya hidup selama ada sesi remote masuk; jangan putus sesi itu, coba lagi besok
 if pgrep -f 'rustdesk --cm' >/dev/null; then echo 'Ada sesi remote aktif, update ditunda.'; exit 0; fi
@@ -45,6 +49,7 @@ echo "$SHA  $T/rustdesk.deb" | sha256sum -c --quiet
 apt-get update -qq
 apt-get install -y -qq --reinstall "$T/rustdesk.deb" >/dev/null
 systemctl enable -q --now rustdesk # prerm paket mematikan service saat upgrade
+echo "$TAG" > "$MARK"
 echo "Terpasang: $CUR -> $TAG"
 EOF
 chmod 755 /usr/local/sbin/rustdesk-update
