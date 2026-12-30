@@ -1,0 +1,27 @@
+# RustDesk Server OSS untuk SURIOTA. Host network: hbbs butuh IP asli klien untuk hole punching.
+# Port yang dibuka di ufw: 21115/tcp, 21116/tcp, 21116/udp, 21117/tcp. JANGAN buka 21118/21119 (WebSocket, header IP bisa dipalsukan).
+x-base: &base
+  image: rustdesk/rustdesk-server:1.1.16@sha256:8ecdab65deb7c84652a626380e31d11a8f1fbafd97916d57f95c20628f943c00
+  network_mode: host
+  restart: unless-stopped
+  volumes:
+    - rustdesk-data:/root
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 512m
+
+services:
+  hbbs:
+    <<: *base
+    command: hbbs -k _
+  hbbr:
+    <<: *base
+    # -k _ wajib: tanpa ini relay terbuka untuk siapa pun di internet
+    command: hbbr -k _
+    environment:
+      TOTAL_BANDWIDTH: "300" # Mb/s, supaya relay tidak menghabiskan uplink layanan produksi
+      SINGLE_BANDWIDTH: "50"
+    depends_on: [hbbs]
+
+volumes:
+  rustdesk-data:

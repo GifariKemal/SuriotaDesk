@@ -1,0 +1,70 @@
+# Dijalankan pemilik. Hanya workflow ini yang memegang kunci: seed update dan keystore Android ada di
+# environment "main-only" (dibatasi ke branch main), dan skrip penandatangan dipin di publish/.
+name: Publish
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment: main-only
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      BASE: https://github.com/${{ github.repository }}/releases
+      RUSTDESK_UPDATE_ED25519_PUBLIC_KEY: ${{ vars.RUSTDESK_UPDATE_ED25519_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - run: 'python3 -m venv venv && venv/bin/pip install -q --only-binary=:all: --require-hashes -r publish/update_metadata_requirements.txt'
+      - name: Ambil hasil build
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          CUR=$(gh release view --json tagName --jq .tagName 2>/dev/null || echo 0)
+          [ "$(printf '%s\n' "$CUR" "$TAG" | sort -V | tail -1)" = "$TAG" ] || { echo "::error::$TAG lebih lama dari $CUR"; exit 1; }
+          mkdir a
+          for f in "rustdesk-$TAG-x86_64.exe" "rustdesk-$TAG-aarch64.exe" "rustdesk-$TAG-x86_64.deb" "rustdesk-$TAG-universal*.apk"; do
+            gh release download "$TAG" -D a -p "$f"
+          done
+          gh api "repos/$GH_REPO/contents/src/update_metadata.rs?ref=$TAG" -H 'Accept: application/vnd.github.raw' > embedded.rs
+      - name: Tanda tangani APK dengan keystore kita
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          umask 077; base64 -d <<<"$KS" > "$RUNNER_TEMP/ks"
+          mv a/*.apk in.apk
+          "$BT/zipalign" -p -f 4 in.apk al.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks" --ks-pass env:KS_PASS --out "a/suriotadesk-$TAG-universal.apk" al.apk
+          rm "$RUNNER_TEMP/ks"
+          "$BT/apksigner" verify --print-certs "a/suriotadesk-$TAG-universal.apk"
+      - name: Tanda tangani metadata update dan terbitkan
+        env:
+          RUSTDESK_UPDATE_ED25519_SEED: ${{ secrets.RUSTDESK_UPDATE_ED25519_SEED }}
+        run: |
+          set -euo pipefail
+          common=(--version "$TAG" --release-id "$TAG" --package-id rustdesk --release-base-url "$BASE/download")
+          gen=(venv/bin/python publish/generate_update_metadata.py)
+          "${gen[@]}" check-key --rust-source embedded.rs
+          "${gen[@]}" sign "${common[@]}" --published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --artifact windows x86_64 exe "a/rustdesk-$TAG-x86_64.exe" \
+            --artifact windows aarch64 exe "a/rustdesk-$TAG-aarch64.exe" \
+            --metadata-out rustdesk-update.json --signature-out rustdesk-update.json.sig
+          "${gen[@]}" verify "${common[@]}" --metadata rustdesk-update.json --signature rustdesk-update.json.sig \
+            --artifact "a/rustdesk-$TAG-x86_64.exe" --artifact "a/rustdesk-$TAG-aarch64.exe"
+          printf '{"url":"%s/tag/%s"}\n' "$BASE" "$TAG" > latest.json
+          # APK hasil build bertanda tangan debug: buang, supaya tidak ada yang memasangnya
+          gh release view "$TAG" --json assets --jq '.assets[].name|select(startswith("rustdesk-") and endswith(".apk"))' | while read -r n; do gh release delete-asset "$TAG" "$n" -y; done
+          gh release upload "$TAG" --clobber a/suriotadesk-*.apk rustdesk-update.json rustdesk-update.json.sig latest.json
+          # Klien membaca releases/latest: baris ini yang membuat update sampai ke perangkat.
+          gh release edit "$TAG" --prerelease=false --latest

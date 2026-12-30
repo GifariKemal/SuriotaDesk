@@ -1,0 +1,363 @@
+diff --git a/.github/workflows/flutter-build.yml b/.github/workflows/flutter-build.yml
+index 2f1aa09..abba7e5 100644
+--- a/.github/workflows/flutter-build.yml
++++ b/.github/workflows/flutter-build.yml
+@@ -548,7 +548,6 @@ jobs:
+           msbuild msi.sln -p:Configuration=Release -p:Platform=$msiPlatform /p:TargetVersion=Windows10
+           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
+           mv $msi.FullName ../../SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.msi
+-          sha256sum ../../SignOutput/rustdesk-*.msi
+ 
+       - name: Build pre-built MSI template
+         # Two things this works around: preprocess.py rewrites res/msi in place, so the
+@@ -632,6 +631,7 @@ jobs:
+ 
+   # The fallback for the flutter version, we use Sciter for 32bit Windows.
+   build-for-windows-sciter:
++    if: false # SURIOTA: target tidak dipakai
+     name: ${{ matrix.job.target }} (${{ matrix.job.os }})
+     needs: [validate-update-metadata-keys]
+     runs-on: ${{ matrix.job.os }}
+@@ -858,7 +858,7 @@ jobs:
+             ./SignOutput/rustdesk-*.exe
+ 
+   build-rustdesk-ios:
+-    if: ${{ inputs.upload-artifact }}
++    if: false # SURIOTA: target tidak dipakai
+     name: build rustdesk ios ipa
+     runs-on: ${{ matrix.job.os }}
+     needs: [generate-bridge]
+@@ -981,6 +981,7 @@ jobs:
+ 
+ 
+   build-for-macOS:
++    if: false # SURIOTA: target tidak dipakai
+     name: ${{ matrix.job.target }}
+     runs-on: ${{ matrix.job.os }}
+     needs: [generate-bridge]
+@@ -1430,7 +1431,7 @@ jobs:
+       - build-for-windows-flutter
+       - build-for-windows-sciter
+     runs-on: ubuntu-latest
+-    if: ${{ inputs.upload-artifact }}
++    if: false # SURIOTA: target tidak dipakai
+     steps:
+       - name: Download artifacts
+         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+@@ -2513,7 +2514,7 @@ jobs:
+   # the drm backend and libdrmtap, off until allow-drm-capture is on.
+   # Built only when uploading (nightly, tags), as build-rustdesk-linux builds aarch64.
+   build-rustdesk-linux-riscv64:
+-    if: ${{ inputs.upload-artifact }}
++    if: false # SURIOTA: target tidak dipakai
+     needs: [generate-bridge]
+     name: build rustdesk linux riscv64
+     runs-on: ubuntu-24.04
+@@ -2800,7 +2801,7 @@ jobs:
+           path: ${{ env.DEB }}
+ 
+   build-rustdesk-linux-sciter:
+-    if: ${{ inputs.upload-artifact }}
++    if: false # SURIOTA: target tidak dipakai
+     needs: [validate-update-metadata-keys]
+     runs-on: ${{ matrix.job.on }}
+     name: build-rustdesk-linux-sciter ${{ matrix.job.target }}
+@@ -3070,7 +3071,7 @@ jobs:
+     name: Build appimage ${{ matrix.job.target }}
+     needs: [build-rustdesk-linux]
+     runs-on: ubuntu-22.04
+-    if: ${{ inputs.upload-artifact }}
++    if: false # SURIOTA: target tidak dipakai
+     strategy:
+       fail-fast: false
+       matrix:
+@@ -3126,7 +3127,7 @@ jobs:
+       - build-rustdesk-linux
+       - build-rustdesk-linux-sciter
+     runs-on: ${{ matrix.job.on }}
+-    if: ${{ inputs.upload-artifact }}
++    if: false # SURIOTA: target tidak dipakai
+     strategy:
+       fail-fast: false
+       matrix:
+diff --git a/flutter/android/app/build.gradle b/flutter/android/app/build.gradle
+index 07f029c..c14896c 100644
+--- a/flutter/android/app/build.gradle
++++ b/flutter/android/app/build.gradle
+@@ -99,7 +99,7 @@ android {
+ 
+     defaultConfig {
+         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+-        applicationId "com.carriez.flutter_hbb"
++        applicationId "com.suriota.desk"
+         minSdkVersion 22
+         targetSdkVersion 36
+         versionCode flutterVersionCode.toInteger()
+diff --git a/flutter/android/app/src/main/AndroidManifest.xml b/flutter/android/app/src/main/AndroidManifest.xml
+index e078818..afa1a1f 100644
+--- a/flutter/android/app/src/main/AndroidManifest.xml
++++ b/flutter/android/app/src/main/AndroidManifest.xml
+@@ -29,7 +29,7 @@
+     <application
+         android:name=".MainApplication"
+         android:icon="@mipmap/ic_launcher"
+-        android:label="RustDesk"
++        android:label="SuriotaDesk"
+         android:roundIcon="@mipmap/ic_launcher"
+         android:supportsRtl="true">
+ 
+@@ -49,7 +49,7 @@
+             android:name=".InputService"
+             android:enabled="true"
+             android:exported="false"
+-            android:label="RustDesk Input"
++            android:label="SuriotaDesk Input"
+             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+             <intent-filter>
+                 <action android:name="android.accessibilityservice.AccessibilityService" />
+diff --git a/flutter/android/app/src/main/res/values/strings.xml b/flutter/android/app/src/main/res/values/strings.xml
+index eae55d5..2756cf4 100644
+--- a/flutter/android/app/src/main/res/values/strings.xml
++++ b/flutter/android/app/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <resources>
+-    <string name="app_name">RustDesk</string>
++    <string name="app_name">SuriotaDesk</string>
+     <string name="accessibility_service_description">Allow other devices to control your phone using virtual touch, when RustDesk screen sharing is established</string>
+     <string name="foreground_service_special_use_subtype">Keeps the RustDesk remote desktop host available for authorized unattended connections and foreground notifications without starting screen capture before user approval.</string>
+ </resources>
+diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
+index ec7ab98..10bd879 100644
+--- a/flutter/lib/common.dart
++++ b/flutter/lib/common.dart
+@@ -4116,18 +4116,16 @@ void earlyAssert() {
+ 
+ void checkUpdate() {
+   if (!isWeb) {
+-    if (!bind.isCustomClient()) {
+-      platformFFI.registerEventHandler(
+-          kCheckSoftwareUpdateFinish, kCheckSoftwareUpdateFinish,
+-          (Map<String, dynamic> evt) async {
+-        if (evt['url'] is String) {
+-          stateGlobal.updateUrl.value = evt['url'];
+-        }
+-      });
+-      Timer(const Duration(seconds: 1), () async {
+-        bind.mainGetSoftwareUpdateUrl();
+-      });
+-    }
++    platformFFI.registerEventHandler(
++        kCheckSoftwareUpdateFinish, kCheckSoftwareUpdateFinish,
++        (Map<String, dynamic> evt) async {
++      if (evt['url'] is String) {
++        stateGlobal.updateUrl.value = evt['url'];
++      }
++    });
++    Timer(const Duration(seconds: 1), () async {
++      bind.mainGetSoftwareUpdateUrl();
++    });
+   }
+ }
+ 
+diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
+index 71e3ede..1bacd59 100644
+--- a/flutter/lib/desktop/pages/desktop_home_page.dart
++++ b/flutter/lib/desktop/pages/desktop_home_page.dart
+@@ -439,14 +439,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+         await start_service(true);
+       });
+     }
+-    if (!bind.isCustomClient() &&
+-        updateUrl.isNotEmpty &&
+-        !isCardClosed &&
+-        bind.mainUriPrefixSync().contains('rustdesk')) {
++    if (updateUrl.isNotEmpty && !isCardClosed) {
+       final isToUpdate = (isWindows || isMacOS) && bind.mainIsInstalled();
+       String btnText = isToUpdate ? 'Update' : 'Download';
+       GestureTapCallback onPressed = () async {
+-        final Uri url = Uri.parse('https://rustdesk.com/download');
++        final Uri url = Uri.parse(
++            'https://github.com/rustdesk/rustdesk/releases/latest');
+         await launchUrl(url);
+       };
+       if (isToUpdate) {
+diff --git a/flutter/lib/desktop/pages/desktop_setting_page.dart b/flutter/lib/desktop/pages/desktop_setting_page.dart
+index 77d445f..5e61ddb 100644
+--- a/flutter/lib/desktop/pages/desktop_setting_page.dart
++++ b/flutter/lib/desktop/pages/desktop_setting_page.dart
+@@ -601,7 +601,7 @@ class _GeneralState extends State<_General> {
+             ),
+           ),
+       ],
+-      if (!isWeb && !bind.isCustomClient())
++      if (!isWeb)
+         _OptionCheckBox(
+           context,
+           'Check for software update on startup',
+diff --git a/flutter/lib/mobile/pages/connection_page.dart b/flutter/lib/mobile/pages/connection_page.dart
+index ff5dc82..efe0323 100644
+--- a/flutter/lib/mobile/pages/connection_page.dart
++++ b/flutter/lib/mobile/pages/connection_page.dart
+@@ -84,7 +84,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
+       slivers: [
+         SliverList(
+             delegate: SliverChildListDelegate([
+-          if (!bind.isCustomClient() && !isIOS)
++          if (!isIOS)
+             Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
+           _buildRemoteIDTextField(),
+         ])),
+@@ -124,7 +124,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
+         ? const SizedBox(height: 0)
+         : InkWell(
+             onTap: () async {
+-              final url = 'https://rustdesk.com/download';
++              final url = 'https://github.com/rustdesk/rustdesk/releases/latest';
+               // https://pub.dev/packages/url_launcher#configuration
+               // https://developer.android.com/training/package-visibility/use-cases#open-urls-custom-tabs
+               //
+diff --git a/flutter/lib/mobile/pages/settings_page.dart b/flutter/lib/mobile/pages/settings_page.dart
+index 7fb7810..10eb65d 100644
+--- a/flutter/lib/mobile/pages/settings_page.dart
++++ b/flutter/lib/mobile/pages/settings_page.dart
+@@ -647,7 +647,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
+           gFFI.invokeMethod(AndroidChannel.kSetStartOnBootOpt, toValue);
+         }));
+ 
+-    if (!bind.isCustomClient()) {
++    if (!isIOS) {
+       enhancementsTiles.add(
+         SettingsTile.switchTile(
+           initialValue: _checkUpdateOnStartup,
+diff --git a/res/suriota-client.json b/res/suriota-client.json
+new file mode 100644
+index 0000000..fc22d5d
+--- /dev/null
++++ b/res/suriota-client.json
+@@ -0,0 +1,7 @@
++{
++  "app-name": "SuriotaDesk",
++  "default-settings": {
++    "enable-check-update": "Y",
++    "allow-auto-update": "Y"
++  }
++}
+diff --git a/src/common.rs b/src/common.rs
+index b017dd1..21ebe6e 100644
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -1067,9 +1067,6 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
+ }
+ 
+ pub fn check_software_update() {
+-    if is_custom_client() {
+-        return;
+-    }
+     let opt = LocalConfig::get_option(keys::OPTION_ENABLE_CHECK_UPDATE);
+     if config::option2bool(keys::OPTION_ENABLE_CHECK_UPDATE, &opt) {
+         std::thread::spawn(move || allow_err!(do_check_software_update()));
+@@ -1183,25 +1180,25 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
+ }
+ 
+ // No need to check `danger_accept_invalid_cert` for now.
+-// Because the url is always `https://api.rustdesk.com/version/latest`.
++// Because the url is always on github.com.
+ #[tokio::main(flavor = "current_thread")]
+ pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
+-    let (request, url) =
+-        hbb_common::version_check_request(hbb_common::VER_TYPE_RUSTDESK_CLIENT.to_string());
++    // Our own releases, not api.rustdesk.com: the official build would replace this fork.
++    let url =
++        "https://github.com/rustdesk/rustdesk/releases/latest/download/latest.json".to_owned();
+     let proxy_conf = Config::get_socks();
+     let tls_url = get_url_for_tls(&url, &proxy_conf);
+     let tls_type = get_cached_tls_type(tls_url);
+     let is_tls_not_cached = tls_type.is_none();
+     let tls_type = tls_type.unwrap_or(TlsType::Rustls);
+     let client = create_http_client_async(tls_type, false);
+-    let latest_release_response: ResultType<_> = match client.post(&url).json(&request).send().await
+-    {
++    let latest_release_response: ResultType<_> = match client.get(&url).send().await {
+         Ok(resp) => Ok((tls_type, resp)),
+         Err(err) => {
+             if is_tls_not_cached && err.is_request() {
+                 let tls_type = TlsType::NativeTls;
+                 let client = create_http_client_async(tls_type, false);
+-                match client.post(&url).json(&request).send().await {
++                match client.get(&url).send().await {
+                     Ok(resp) => Ok((tls_type, resp)),
+                     Err(err) => Err(err.into()),
+                 }
+@@ -2515,7 +2512,24 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
+     ThrottledInterval::new(i)
+ }
+ 
++/// Name and defaults of this fork. Upstream's custom.txt only accepts RustDesk's signature.
++pub fn load_builtin_client() {
++    match serde_json::from_str::<HashMap<String, serde_json::Value>>(include_str!(
++        "../res/suriota-client.json"
++    )) {
++        Ok(mut data) => {
++            // The Linux packages install the service, paths and desktop file as "rustdesk".
++            if cfg!(target_os = "linux") {
++                data.remove("app-name");
++            }
++            apply_custom_client(data);
++        }
++        Err(err) => log::error!("Failed to parse builtin client config: {err}"),
++    }
++}
++
+ pub fn load_custom_client() {
++    load_builtin_client();
+     #[cfg(debug_assertions)]
+     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
+         read_custom_client(data.trim());
+@@ -2627,13 +2641,16 @@ pub fn read_custom_client(config: &str) {
+         log::error!("Failed to dec custom client config");
+         return;
+     };
+-    let Ok(mut data) =
++    let Ok(data) =
+         serde_json::from_slice::<std::collections::HashMap<String, serde_json::Value>>(&data)
+     else {
+         log::error!("Failed to parse custom client config");
+         return;
+     };
++    apply_custom_client(data);
++}
+ 
++fn apply_custom_client(mut data: HashMap<String, serde_json::Value>) {
+     if let Some(app_name) = data.remove("app-name") {
+         if let Some(app_name) = app_name.as_str() {
+             *config::APP_NAME.write().unwrap() = app_name.to_owned();
+@@ -3111,6 +3128,14 @@ mod tests {
+         time::{interval, interval_at, sleep, Duration, Instant, Interval},
+     };
+ 
++    #[test]
++    fn builtin_client_sets_name_and_auto_update() {
++        load_builtin_client();
++        assert!(Config::get_bool_option(keys::OPTION_ALLOW_AUTO_UPDATE));
++        // Linux keeps the upstream name: its packages hardcode "rustdesk".
++        assert_eq!(is_custom_client(), !cfg!(target_os = "linux"));
++    }
++
+     #[test]
+     fn relay_uuid_rejects_control_bytes_but_not_other_id_formats() {
+         for uuid in [
+diff --git a/src/flutter_ffi.rs b/src/flutter_ffi.rs
+index 6969ace..fa88f09 100644
+--- a/src/flutter_ffi.rs
++++ b/src/flutter_ffi.rs
+@@ -3097,7 +3097,9 @@ pub mod server_side {
+         #[cfg(not(debug_assertions))]
+         crate::platform::android_log::initialize();
+         if let Ok(custom_client_config) = env.get_string(&custom_client_config) {
+-            if !custom_client_config.is_empty() {
++            if custom_client_config.is_empty() {
++                crate::load_custom_client();
++            } else {
+                 let custom_client_config: String = custom_client_config.into();
+                 crate::read_custom_client(&custom_client_config);
+             }

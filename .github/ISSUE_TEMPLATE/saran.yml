@@ -1,0 +1,13 @@
+name: Saran / Suggestion
+description: Ide untuk tampilan, dokumentasi, atau cara pakai. An idea for the look, the docs or the workflow.
+labels: [saran]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Kesulitan apa yang ingin diselesaikan? / What problem would it solve?
+    validations: {required: true}
+  - type: textarea
+    id: ide
+    attributes:
+      label: Bagaimana sebaiknya? / What should it look like?

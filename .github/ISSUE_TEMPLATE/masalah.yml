@@ -1,0 +1,37 @@
+name: Laporkan masalah / Report a problem
+description: Ada yang tidak jalan atau tampil salah. Something does not work or looks wrong.
+labels: [masalah]
+body:
+  - type: markdown
+    attributes:
+      value: Jangan tulis password, ID perangkat, atau alamat server. Please leave out passwords, device IDs and server addresses.
+  - type: textarea
+    id: terjadi
+    attributes:
+      label: Apa yang terjadi, dan apa yang kamu harapkan? / What happened, and what did you expect?
+    validations: {required: true}
+  - type: textarea
+    id: langkah
+    attributes:
+      label: Langkah untuk mengulanginya / Steps to reproduce
+      placeholder: "1. ...\n2. ..."
+    validations: {required: true}
+  - type: input
+    id: versi
+    attributes:
+      label: Versi SuriotaDesk / Version
+      placeholder: 1.5.5
+    validations: {required: true}
+  - type: dropdown
+    id: dari
+    attributes:
+      label: Perangkat yang bermasalah / Affected device
+      multiple: true
+      options: [Windows, Linux, Android]
+    validations: {required: true}
+  - type: checkboxes
+    id: cek
+    attributes:
+      label: Sudah dicek / Checked
+      options:
+        - label: Masalah ini tidak terjadi di RustDesk resmi, atau saya belum tahu. It does not happen in official RustDesk, or I am not sure.
