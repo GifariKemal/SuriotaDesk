@@ -18,8 +18,17 @@
 
 SuriotaDesk controls computers and phones remotely through a server you own. The engine is [RustDesk](https://github.com/rustdesk/rustdesk): Rust for the core, Flutter for the interface. This repo adds a brand, its own update path and install scripts. We built it for our team at PT Surya Inovasi Prioritas (SURIOTA) in Batam, Indonesia, and opened it to everyone.
 
-> [!NOTE]
-> **Status: early.** Releases marked *Pre-release* are automated builds that have not been tested on many devices. The new interface in the prototype is not in the app yet. See [what works and what does not](#done-and-not-done).
+**Why not RustDesk itself?** Most people should simply use [official RustDesk](https://rustdesk.com). SuriotaDesk is useful if you want an example of a fork that keeps following upstream releases, with its own name and update path.
+
+## What is available today
+
+| | Status |
+|---|---|
+| **Windows and Linux** | automated builds (*Pre-release*), not tested on many devices |
+| **Android** | not yet. The official APK comes with the first release |
+| **Your own server** | ready, and we run it with the official RustDesk client |
+| **Automatic updates** | not switched on, install new versions by hand for now |
+| **New interface** | still a design. The app only has the new name, icons, logo and colors |
 
 ## Download
 
@@ -29,14 +38,14 @@ SuriotaDesk controls computers and phones remotely through a server you own. The
   <a href="https://github.com/GifariKemal/SuriotaDesk/releases"><img src="assets/unduh-android.svg" width="240" alt="Download for Android universal, .apk"></a>
 </p>
 
-All three buttons open the releases page. Pick the file for your device:
+The buttons open the releases page. If the file for your device is not there, its build has not finished.
 
 | Device | File | Notes |
 |---|---|---|
 | Windows 10/11, Intel or AMD | `rustdesk-<version>-x86_64.exe` | runs without installing |
 | Windows on ARM | `rustdesk-<version>-aarch64.exe` | |
 | Ubuntu and Debian | `rustdesk-<version>-x86_64.deb` or `-aarch64.deb` | |
-| Android | `suriotadesk-<version>-universal.apk` | appears with the first official release; do not install an APK named `rustdesk-` |
+| Android | `suriotadesk-<version>-universal.apk` | not available yet. Do not install an APK named `rustdesk-`, it carries a test signature |
 
 File names still start with `rustdesk-` because the build system and the updater look for that name.
 
@@ -75,9 +84,9 @@ sequenceDiagram
 
 </details>
 
-## What it looks like
+## Interface design
 
-Click the image to open the [prototype](https://gifarikemal.github.io/SuriotaDesk/) (in Indonesian). The connect buttons, search and dark mode all work.
+**This is not in the app yet.** The images show the design we are working toward, with Indonesian text. Click to open the [prototype](https://gifarikemal.github.io/SuriotaDesk/): the connect buttons, search and dark mode all work.
 
 <a href="https://gifarikemal.github.io/SuriotaDesk/">
   <picture>
@@ -101,20 +110,18 @@ Click the image to open the [prototype](https://gifarikemal.github.io/SuriotaDes
 <img src="assets/layar-file.png" width="100%" alt="File transfer prototype at 67 percent">
 </details>
 
-These are designs. So far the app only carries the new name, icons, logo and colors. The rules for color, type and motion are in [STYLING.md](STYLING.md).
+From left to right: device list, controlling a computer, sharing a phone screen, and an incoming request from an unknown device. The rules for color, type and motion are in [STYLING.md](STYLING.md).
 
 ## What it can do
 
 All of these come from RustDesk:
 
-| | |
-|---|---|
-| **Remote control** | screen, mouse, keyboard, clipboard and sound |
-| **Files** | send and fetch in both directions |
-| **Terminal** | a shell on the target computer without opening its screen |
-| **TCP tunnel** | bring a remote port to your laptop, such as RDP or a database |
-| **Unattended access** | a permanent password for servers and unstaffed machines |
-| **Remote power-on** | Wake-on-LAN, if the target supports it |
+- **Remote control:** screen, mouse, keyboard, clipboard and sound
+- **Files:** send and fetch in both directions
+- **Terminal:** a shell on the target computer without opening its screen
+- **TCP tunnel:** bring a remote port to your laptop, such as RDP or a database
+- **Unattended access:** a permanent password for servers and unstaffed machines
+- **Remote power-on:** Wake-on-LAN, if the target supports it
 
 ### Compared with RustDesk
 
@@ -123,18 +130,33 @@ All of these come from RustDesk:
 | Name, icons, colors | RustDesk | SuriotaDesk |
 | Update source | `api.rustdesk.com` | this repo's releases page |
 | Windows update signing key | held by RustDesk | held by SURIOTA |
-| Automatic updates | opt-in | on by default |
+| Automatic updates | opt-in | designed to be on by default, not active yet |
 | Android application ID | `com.carriez.flutter_hbb` | `com.suriota.desk` |
 | Build targets | every platform | Windows, Linux (`.deb`), Android |
 
 Every change is in [`suriota.patch`](suriota.patch) and [`prepare.py`](prepare.py), a few minutes of reading.
 
+## Security
+
+- **Sessions are encrypted** between the two devices. The relay forwards data it cannot read.
+- **Set the server key on every client.** The key lets a client verify that it is talking to the right device.
+- **The server owner can still see** which IDs and IP addresses connect to each other.
+- **Windows files are not code signed yet.** Each file's SHA-256 is on the releases page, and the [build logs](https://github.com/GifariKemal/SuriotaDesk/actions) are public.
+- **Who runs this:** PT Surya Inovasi Prioritas (SURIOTA), Batam, Indonesia, [suriota.com](https://suriota.com). The repo lives under its maintainer's GitHub account, and SURIOTA holds the update signing key.
+
 ## Use your own server
 
 > [!IMPORTANT]
-> Without this setup the app uses RustDesk's public servers. We do not offer a public server.
+> Without your own server the app uses RustDesk's public servers. We do not offer a public server.
 
-**1. Open these ports** in the firewall of a Linux server:
+**You need** a Linux server with a public IP and Docker Compose, plus [uv](https://docs.astral.sh/uv/) and Python 3 on your laptop. Run the commands below from this repo's folder, on the server as well as the laptop:
+
+```bash
+git clone https://github.com/GifariKemal/SuriotaDesk
+cd SuriotaDesk
+```
+
+**1. Open these ports** in the server's firewall:
 
 | Port | Purpose |
 |---|---|
@@ -144,31 +166,53 @@ Every change is in [`suriota.patch`](suriota.patch) and [`prepare.py`](prepare.p
 
 Keep `21118` and `21119` closed unless you use the web client. Both trust an IP header that can be forged.
 
-**2. Start the server** with [`server/compose.yml`](server/compose.yml):
+**2. Start the server**, then copy its public key from the log:
 
 ```bash
 docker compose -f server/compose.yml up -d
-docker compose -f server/compose.yml exec hbbs cat /root/id_ed25519.pub   # public key, used in step 3
+docker compose -f server/compose.yml logs hbbs | grep "Key:"
 ```
 
-**3. Build client packages** that carry your server's address and key:
-
-```bash
-uv run client/make_config.py server.example.com PUBLIC_KEY GifariKemal/SuriotaDesk
-```
-
-The result in `client/dist/` is a Windows installer script, a Linux installer script and a QR code for Android. Share it with your team only, because anyone holding the key can use your relay. The scripts fetch the latest official release, so they work once the first release is out. Until then, drop the last argument to install the official RustDesk client.
-
-**4. Check it** from another computer:
+**3. Check it from your laptop.** Every line should start with `OK`. The `--public` option also confirms that ports `21118` and `21119` are closed.
 
 ```bash
 python server/check_server.py server.example.com PUBLIC_KEY --public
 ```
 
+**4. Create client packages** that carry your server's address and key:
+
+```bash
+uv run client/make_config.py server.example.com PUBLIC_KEY
+```
+
+For now these packages install the **official RustDesk client**, the path we have tested. Once the first SuriotaDesk release is out, add `GifariKemal/SuriotaDesk` to the end of the command to use our client.
+
+**5. Install on each device** from the `client/dist/` folder:
+
+| Device | How |
+|---|---|
+| Windows | PowerShell as admin: `powershell -ExecutionPolicy Bypass -File install-windows.ps1` |
+| Ubuntu, Debian | `sudo bash install-linux.sh` |
+| Android | install the app, open Settings, tap the QR icon, then scan `android-qr.png` |
+
+For machines without an operator, add `-Unattended` on Windows or `--unattended` on Linux. The random password is shown once.
+
+> [!TIP]
+> Share `client/dist/` with your team only, because anyone holding the key can use your relay.
+
 <details>
 <summary><b>Setting the server in the app, without scripts</b></summary>
 
-Open Settings > Network > ID/Relay server. Put your server's address in **ID server** and the contents of `id_ed25519.pub` in **Key**. The other fields can stay empty. On Android, scan the QR code from the Settings page.
+Open Settings > Network > ID/Relay server. Put your server's address in **ID server** and the public key from step 2 in **Key**. The other fields can stay empty.
+
+</details>
+
+<details>
+<summary><b>The key leaked, or the server needs an update</b></summary>
+
+- **Replace the key:** stop the server, delete `id_ed25519` and `id_ed25519.pub` from the `rustdesk-data` volume and start it again. The server creates a new key, and every client needs it.
+- **Update the server:** change the image version in `server/compose.yml`, then run `docker compose -f server/compose.yml up -d`. IDs and the key stay, because they live in the volume.
+- **Back up that volume.** If the key is lost, every client has to be set up again.
 
 </details>
 
@@ -179,9 +223,9 @@ Open Settings > Network > ID/Relay server. Put your server's address in **ID ser
   <img src="assets/alur-update-en-terang.svg" width="100%" alt="RustDesk releases, the patch is applied, GitHub Actions builds, the owner checks it, then devices receive it">
 </picture>
 
-Each new RustDesk release gets our patch and is rebuilt. Nothing reaches a device until the owner has tried it and published it.
+**Designed, not switched on yet.** Each new RustDesk release gets our patch and is rebuilt. Devices are offered an update only after the owner has tried it and published it. *Pre-release* files can be downloaded before that check.
 
-| Device | How updates arrive |
+| Device | How updates will arrive |
 |---|---|
 | Windows | automatic, postponed during a session. Metadata is signed with Ed25519 and verified by the app |
 | Linux | a daily timer from the installer in `client/`, postponed during a session, SHA-256 verified |
@@ -198,9 +242,12 @@ Each new RustDesk release gets our patch and is rebuilt. Nothing reaches a devic
 - [ ] Code signing certificate for Windows
 - [ ] iPhone
 
-## What is in this repo
+## For developers
 
-The `main` branch holds only the recipe. The full patched source lives in a **tag** with the same version number as RustDesk, for example [`1.5.5`](https://github.com/GifariKemal/SuriotaDesk/tree/1.5.5).
+The `main` branch holds the patch, icons and scripts, **not the application source**. The full source lives in a **tag** with the same version number as RustDesk, for example [`1.5.5`](https://github.com/GifariKemal/SuriotaDesk/tree/1.5.5).
+
+<details>
+<summary><b>Repo contents and build flow</b></summary>
 
 ```mermaid
 flowchart LR
@@ -217,21 +264,28 @@ flowchart LR
 |---|---|
 | [`suriota.patch`](suriota.patch) | code changes against RustDesk |
 | [`prepare.py`](prepare.py) | fetches RustDesk, applies the patch and the brand |
+| [`config.json`](config.json) | release repo address and update public key |
+| [`setup_github.py`](setup_github.py) | sets up keys and a release repo for a new fork |
 | [`merek/`](merek) | icons, laid out like the source tree |
 | [`publish/`](publish) | signs the update metadata |
 | [`server/`](server), [`client/`](client) | self-hosted server and client installers |
 | [`docs/`](docs) | prototype site |
 | [`assets/`](assets) | images on this page |
 
-### Build it yourself
+</details>
+
+<details>
+<summary><b>Building the app</b></summary>
 
 ```bash
-git clone https://github.com/GifariKemal/SuriotaDesk
-cd SuriotaDesk
 python prepare.py 1.5.5     # full source in build/
 ```
 
-Then follow the [RustDesk build guide](https://rustdesk.com/docs/en/dev/build/) inside `build/`. The easiest way without installing anything: fork this repo, change `repo` in `config.json`, then push a tag. GitHub Actions does the build.
+Continue with the [RustDesk build guide](https://rustdesk.com/docs/en/dev/build/) inside `build/`.
+
+Prefer not to install build tools? Create your own repo, set `repo` in `config.json`, run `prepare.py`, then push the result as a tag. GitHub Actions in that repo does the build.
+
+</details>
 
 ## Questions
 
@@ -239,18 +293,6 @@ Then follow the [RustDesk build guide](https://rustdesk.com/docs/en/dev/build/) 
 <summary><b>Is it free?</b></summary>
 
 Yes, with no time limit and no paid edition. The only cost is a server, if you run your own.
-</details>
-
-<details>
-<summary><b>Why not just use RustDesk?</b></summary>
-
-For most people official RustDesk is the right choice: its installers are signed and far more people use it. SuriotaDesk makes sense if you want an example of a fork that keeps up with upstream, or a brand and update path of your own.
-</details>
-
-<details>
-<summary><b>Can the server owner see my screen?</b></summary>
-
-The relay forwards data that is encrypted between the two devices. Set the server key on every client so it can verify that it is talking to the right device. The server owner can still see which IDs and IP addresses connect to each other.
 </details>
 
 <details>

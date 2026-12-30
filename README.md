@@ -18,8 +18,17 @@
 
 SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri. Mesinnya [RustDesk](https://github.com/rustdesk/rustdesk): Rust untuk inti, Flutter untuk tampilan. Repo ini menambahkan brand, jalur update sendiri, dan skrip pemasangan. Kami membuatnya untuk dipakai di PT Surya Inovasi Prioritas (SURIOTA), Batam, dan membukanya untuk siapa saja.
 
-> [!NOTE]
-> **Status: tahap awal.** Rilis yang ditandai *Pre-release* adalah hasil build otomatis dan belum teruji di banyak perangkat. Tampilan baru di prototipe belum masuk ke aplikasi. Lihat [apa yang sudah dan belum](#sudah-dan-belum).
+**Kenapa bukan RustDesk langsung?** Untuk kebanyakan orang, pakai saja [RustDesk resmi](https://rustdesk.com). SuriotaDesk berguna kalau kamu ingin melihat contoh fork yang tetap mengikuti rilis upstream, dengan nama dan jalur update sendiri.
+
+## Yang tersedia hari ini
+
+| | Status |
+|---|---|
+| **Windows dan Linux** | hasil build otomatis (*Pre-release*), belum diuji di banyak perangkat |
+| **Android** | belum ada. APK resmi muncul bersama rilis pertama |
+| **Server sendiri** | siap dipakai, sudah kami jalankan dengan klien RustDesk resmi |
+| **Update otomatis** | belum dinyalakan, untuk sekarang pasang versi baru sendiri |
+| **Tampilan baru** | masih rancangan. Aplikasinya baru berganti nama, ikon, logo, dan warna |
 
 ## Unduh
 
@@ -29,14 +38,14 @@ SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri.
   <a href="https://github.com/GifariKemal/SuriotaDesk/releases"><img src="assets/unduh-android.svg" width="240" alt="Unduh untuk Android universal, .apk"></a>
 </p>
 
-Ketiga tombol membuka halaman rilis. Pilih file sesuai perangkat:
+Tombol di atas membuka halaman rilis. Kalau file untuk perangkatmu belum terlihat, build-nya belum selesai.
 
 | Perangkat | File | Catatan |
 |---|---|---|
 | Windows 10/11, Intel atau AMD | `rustdesk-<versi>-x86_64.exe` | bisa dijalankan tanpa dipasang |
 | Windows ARM | `rustdesk-<versi>-aarch64.exe` | |
 | Ubuntu dan Debian | `rustdesk-<versi>-x86_64.deb` atau `-aarch64.deb` | |
-| Android | `suriotadesk-<versi>-universal.apk` | ada setelah rilis resmi terbit; jangan pasang APK bernama `rustdesk-` |
+| Android | `suriotadesk-<versi>-universal.apk` | belum tersedia. Jangan pasang APK bernama `rustdesk-`, tanda tangannya hanya untuk uji |
 
 Nama file masih `rustdesk-` karena sistem build dan update bawaan mencarinya dengan nama itu.
 
@@ -75,9 +84,9 @@ sequenceDiagram
 
 </details>
 
-## Tampilannya
+## Rancangan tampilan
 
-Klik gambar untuk membuka [prototipe](https://gifarikemal.github.io/SuriotaDesk/). Tombol Kendalikan, pencarian, dan mode gelapnya bisa dicoba.
+**Ini belum ada di aplikasi.** Gambar di bawah adalah rancangan yang sedang kami tuju. Klik untuk membuka [prototipenya](https://gifarikemal.github.io/SuriotaDesk/): tombol Kendalikan, pencarian, dan mode gelapnya bisa dicoba.
 
 <a href="https://gifarikemal.github.io/SuriotaDesk/">
   <picture>
@@ -101,20 +110,18 @@ Klik gambar untuk membuka [prototipe](https://gifarikemal.github.io/SuriotaDesk/
 <img src="assets/layar-file.png" width="100%" alt="Prototipe kirim file, 67 persen">
 </details>
 
-Ini rancangan. Yang sudah ada di aplikasi baru nama, ikon, logo, dan warna. Aturan warna, huruf, dan geraknya ada di [STYLING.md](STYLING.md).
+Aturan warna, huruf, dan geraknya ada di [STYLING.md](STYLING.md).
 
 ## Yang bisa dilakukan
 
 Semua fungsi ini berasal dari RustDesk:
 
-| | |
-|---|---|
-| **Kendali jarak jauh** | layar, mouse, keyboard, clipboard, dan suara |
-| **File** | kirim dan ambil dua arah |
-| **Terminal** | shell komputer tujuan, tanpa membuka layarnya |
-| **Tunnel TCP** | buka port jarak jauh di laptopmu, misalnya RDP atau database |
-| **Akses tanpa operator** | password permanen untuk server dan mesin tanpa orang |
-| **Nyalakan dari jauh** | Wake-on-LAN, bila perangkat tujuan mendukung |
+- **Kendali jarak jauh:** layar, mouse, keyboard, clipboard, dan suara
+- **File:** kirim dan ambil dua arah
+- **Terminal:** shell komputer tujuan, tanpa membuka layarnya
+- **Tunnel TCP:** buka port jarak jauh di laptopmu, misalnya RDP atau database
+- **Akses tanpa operator:** password permanen untuk server dan mesin tanpa orang
+- **Nyalakan dari jauh:** Wake-on-LAN, bila perangkat tujuan mendukung
 
 ### Bedanya dengan RustDesk
 
@@ -123,18 +130,33 @@ Semua fungsi ini berasal dari RustDesk:
 | Nama, ikon, warna | RustDesk | SuriotaDesk |
 | Sumber update | `api.rustdesk.com` | halaman rilis repo ini |
 | Kunci penanda update Windows | milik RustDesk | milik SURIOTA |
-| Update otomatis | pilihan | menyala sejak awal |
+| Update otomatis | pilihan pemakai | dirancang menyala sejak awal, belum aktif |
 | ID aplikasi Android | `com.carriez.flutter_hbb` | `com.suriota.desk` |
 | Target build | semua platform | Windows, Linux (`.deb`), Android |
 
 Seluruh perubahannya ada di [`suriota.patch`](suriota.patch) dan [`prepare.py`](prepare.py), bisa dibaca dalam beberapa menit.
 
+## Keamanan
+
+- **Isi sesi terenkripsi** di antara dua perangkat. Relay hanya meneruskan data yang tidak bisa dibacanya.
+- **Pasang key server di semua klien.** Dengan key itu klien bisa memastikan ia berbicara dengan perangkat yang benar.
+- **Pemilik server tetap melihat** ID dan alamat IP mana yang saling tersambung.
+- **File Windows belum bersertifikat.** SHA-256 tiap file ada di halaman rilis, dan [log pembuatannya](https://github.com/GifariKemal/SuriotaDesk/actions) terbuka.
+- **Siapa yang mengelola:** PT Surya Inovasi Prioritas (SURIOTA), Batam, [suriota.com](https://suriota.com). Repo ini ada di akun GitHub pengelolanya, dan kunci penanda update dipegang SURIOTA.
+
 ## Pakai server sendiri
 
 > [!IMPORTANT]
-> Tanpa pengaturan ini, aplikasi memakai server publik milik RustDesk. Kami tidak menyediakan server untuk umum.
+> Tanpa server sendiri, aplikasi memakai server publik milik RustDesk. Kami tidak menyediakan server untuk umum.
 
-**1. Buka port** di firewall server Linux:
+**Yang dibutuhkan:** satu server Linux dengan IP publik dan Docker Compose, serta [uv](https://docs.astral.sh/uv/) dan Python 3 di laptopmu. Perintah di bawah dijalankan dari folder repo ini, di server maupun di laptop:
+
+```bash
+git clone https://github.com/GifariKemal/SuriotaDesk
+cd SuriotaDesk
+```
+
+**1. Buka port** di firewall server:
 
 | Port | Untuk |
 |---|---|
@@ -144,31 +166,53 @@ Seluruh perubahannya ada di [`suriota.patch`](suriota.patch) dan [`prepare.py`](
 
 Biarkan `21118` dan `21119` tertutup kalau tidak memakai klien web. Keduanya percaya pada header IP yang bisa dipalsukan.
 
-**2. Jalankan servernya** dengan [`server/compose.yml`](server/compose.yml):
+**2. Jalankan servernya**, lalu catat public key-nya dari log:
 
 ```bash
 docker compose -f server/compose.yml up -d
-docker compose -f server/compose.yml exec hbbs cat /root/id_ed25519.pub   # public key, dipakai di langkah 3
+docker compose -f server/compose.yml logs hbbs | grep "Key:"
 ```
 
-**3. Buat paket klien** berisi alamat dan key servermu:
-
-```bash
-uv run client/make_config.py server.contoh.com PUBLIC_KEY GifariKemal/SuriotaDesk
-```
-
-Hasilnya di `client/dist/`: pemasang Windows, pemasang Linux, dan QR untuk Android. Bagikan ke tim saja, karena siapa pun yang punya key bisa memakai relay-mu. Pemasang ini mengambil rilis resmi terbaru, jadi baru berjalan setelah rilis pertama terbit. Sebelum itu, hilangkan argumen terakhir untuk memakai klien RustDesk resmi.
-
-**4. Periksa** dari komputer lain:
+**3. Periksa dari laptop.** Semua baris harus diawali `OK`. Opsi `--public` ikut memastikan port `21118` dan `21119` tertutup.
 
 ```bash
 python server/check_server.py server.contoh.com PUBLIC_KEY --public
 ```
 
+**4. Buat paket klien** berisi alamat dan key servermu:
+
+```bash
+uv run client/make_config.py server.contoh.com PUBLIC_KEY
+```
+
+Untuk sekarang paket ini memasang **klien RustDesk resmi**, jalur yang sudah kami uji. Setelah rilis pertama SuriotaDesk terbit, tambahkan `GifariKemal/SuriotaDesk` di akhir perintah untuk memakai klien kami.
+
+**5. Pasang di tiap perangkat** dari folder `client/dist/`:
+
+| Perangkat | Cara |
+|---|---|
+| Windows | PowerShell sebagai admin: `powershell -ExecutionPolicy Bypass -File install-windows.ps1` |
+| Ubuntu, Debian | `sudo bash install-linux.sh` |
+| Android | pasang aplikasinya, buka Settings, ketuk ikon QR, lalu scan `android-qr.png` |
+
+Untuk mesin tanpa operator, tambahkan `-Unattended` di Windows atau `--unattended` di Linux. Password acaknya ditampilkan sekali saja.
+
+> [!TIP]
+> Bagikan `client/dist/` ke tim saja, karena siapa pun yang punya key bisa memakai relay-mu.
+
 <details>
 <summary><b>Mengisi alamat server lewat aplikasi, tanpa skrip</b></summary>
 
-Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat servermu dan **Key** dengan isi `id_ed25519.pub`. Kolom lain boleh kosong. Di Android, scan QR dari halaman Settings.
+Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat servermu dan **Key** dengan public key dari langkah 2. Kolom lain boleh kosong.
+
+</details>
+
+<details>
+<summary><b>Key bocor, atau server perlu diperbarui</b></summary>
+
+- **Ganti key:** hentikan server, hapus `id_ed25519` dan `id_ed25519.pub` dari volume `rustdesk-data`, lalu jalankan lagi. Server membuat key baru, dan semua klien harus dipasangi key itu.
+- **Perbarui server:** ganti versi image di `server/compose.yml`, lalu jalankan `docker compose -f server/compose.yml up -d`. ID dan key tetap, karena tersimpan di volume.
+- **Cadangkan volume itu.** Kalau key hilang, semua klien harus diatur ulang.
 
 </details>
 
@@ -179,9 +223,9 @@ Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat serve
   <img src="assets/alur-update-id-terang.svg" width="100%" alt="RustDesk rilis, dipasangi patch, dibangun GitHub Actions, dicek pemilik, lalu sampai ke perangkat">
 </picture>
 
-Rilis RustDesk baru dipasangi patch kita dan dibangun ulang. Tidak ada yang sampai ke perangkat sebelum pemilik mencobanya dan menekan terbit.
+**Rancangan, belum dinyalakan.** Rilis RustDesk baru dipasangi patch kita dan dibangun ulang. Update baru dikirim ke perangkat setelah pemilik mencobanya dan menekan terbit. File *Pre-release* sudah bisa diunduh sebelum pemeriksaan itu.
 
-| Perangkat | Cara update sampai |
+| Perangkat | Cara update akan sampai |
 |---|---|
 | Windows | otomatis, ditunda selama ada sesi. Metadata ditandatangani Ed25519 dan diperiksa aplikasi |
 | Linux | timer harian dari pemasang di `client/`, ditunda selama ada sesi, SHA-256 diperiksa |
@@ -198,9 +242,12 @@ Rilis RustDesk baru dipasangi patch kita dan dibangun ulang. Tidak ada yang samp
 - [ ] Sertifikat code signing untuk Windows
 - [ ] iPhone
 
-## Isi repo
+## Untuk developer
 
-Branch `main` hanya berisi resep. Source lengkap yang sudah dipatch ada di **tag** dengan nomor versi yang sama dengan RustDesk, misalnya [`1.5.5`](https://github.com/GifariKemal/SuriotaDesk/tree/1.5.5).
+Branch `main` berisi patch, ikon, dan skrip, **bukan source aplikasinya**. Source lengkap ada di **tag** dengan nomor versi yang sama dengan RustDesk, misalnya [`1.5.5`](https://github.com/GifariKemal/SuriotaDesk/tree/1.5.5).
+
+<details>
+<summary><b>Isi repo dan alur build</b></summary>
 
 ```mermaid
 flowchart LR
@@ -217,21 +264,28 @@ flowchart LR
 |---|---|
 | [`suriota.patch`](suriota.patch) | perubahan kode terhadap RustDesk |
 | [`prepare.py`](prepare.py) | mengambil RustDesk, memasang patch dan brand |
+| [`config.json`](config.json) | alamat repo rilis dan public key update |
+| [`setup_github.py`](setup_github.py) | menyiapkan kunci dan repo rilis untuk fork baru |
 | [`merek/`](merek) | ikon, dengan susunan folder yang sama dengan source |
 | [`publish/`](publish) | penanda tangan metadata update |
 | [`server/`](server), [`client/`](client) | server sendiri dan pemasang klien |
 | [`docs/`](docs) | situs prototipe |
 | [`assets/`](assets) | gambar di halaman ini |
 
-### Bangun sendiri
+</details>
+
+<details>
+<summary><b>Membangun aplikasinya</b></summary>
 
 ```bash
-git clone https://github.com/GifariKemal/SuriotaDesk
-cd SuriotaDesk
-python prepare.py 1.5.5     # source siap di build/
+python prepare.py 1.5.5     # source lengkap di build/
 ```
 
-Setelah itu ikuti [panduan build RustDesk](https://rustdesk.com/docs/en/dev/build/) dari folder `build/`. Cara termudah tanpa memasang apa pun: fork repo ini, ganti `repo` di `config.json`, lalu push tag. GitHub Actions yang membangunnya.
+Lanjutkan dengan [panduan build RustDesk](https://rustdesk.com/docs/en/dev/build/) dari folder `build/`.
+
+Tidak mau memasang alat build? Buat repo sendiri, isi `repo` di `config.json`, jalankan `prepare.py`, lalu push hasilnya sebagai tag. GitHub Actions di repo itu yang membangunnya.
+
+</details>
 
 ## Pertanyaan umum
 
@@ -239,18 +293,6 @@ Setelah itu ikuti [panduan build RustDesk](https://rustdesk.com/docs/en/dev/buil
 <summary><b>Gratis?</b></summary>
 
 Ya, tanpa batas waktu dan tanpa versi berbayar. Biayanya hanya server, kalau kamu memakai server sendiri.
-</details>
-
-<details>
-<summary><b>Kenapa tidak memakai RustDesk langsung saja?</b></summary>
-
-Untuk kebanyakan orang, RustDesk resmi pilihan yang tepat: pemasangnya bertanda tangan dan pemakainya jauh lebih banyak. SuriotaDesk masuk akal kalau kamu ingin contoh fork yang bisa ikut update upstream, atau ingin brand dan jalur update sendiri.
-</details>
-
-<details>
-<summary><b>Apakah pemilik server bisa melihat layar saya?</b></summary>
-
-Server relay meneruskan data yang dienkripsi antara dua perangkat. Pakai key server di semua klien, supaya klien bisa memastikan ia berbicara dengan perangkat yang benar. Pemilik server tetap tahu ID dan alamat IP mana yang saling tersambung.
 </details>
 
 <details>
