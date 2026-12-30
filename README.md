@@ -32,11 +32,12 @@ SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri.
 
 | | Status |
 |---|---|
-| **Windows dan Linux** | hasil build otomatis (*Pre-release*), belum diuji di banyak perangkat |
+| **Windows x64** | *Pre-release*. Sudah kami uji dengan laptop lain yang memakai RustDesk resmi: klik, scroll, ketik, dan clipboard ke dua arah |
+| **Windows ARM dan Linux** | *Pre-release*, hasil build otomatis yang belum kami uji |
 | **Android** | belum ada. APK resmi muncul bersama rilis pertama |
 | **Server sendiri** | siap dipakai, sudah kami jalankan dengan klien RustDesk resmi |
 | **Update otomatis** | rencana. Untuk sekarang pasang versi baru sendiri |
-| **Tampilan baru** | rencana. Aplikasinya baru berganti nama, ikon, logo, dan warna |
+| **Tampilan baru** | layar utama di Windows sudah jadi. Bar sesi remote, kirim file, dan layar HP menyusul |
 | **Sertifikat Windows, iPhone** | belum dijadwalkan |
 
 ## Unduh
@@ -199,9 +200,18 @@ Semua fungsi ini berasal dari RustDesk:
 
 Seluruh perubahannya ada di [`suriota.patch`](suriota.patch) dan [`prepare.py`](prepare.py), bisa dibaca dalam beberapa menit.
 
-## Rancangan tampilan
+## Tampilan
 
-**Ini belum ada di aplikasi.** Gambar di bawah adalah rancangan yang sedang kami tuju. Klik untuk membuka [prototipenya](https://gifarikemal.github.io/SuriotaDesk/): tombol Kendalikan, pencarian, dan mode gelapnya bisa dicoba.
+**Ini aplikasinya, bukan rancangan.** Diambil dari rilis `1.5.5-2` di Windows. ID, password, dan nama perangkatnya diganti contoh.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/aplikasi-windows-gelap.png">
+  <img src="assets/aplikasi-windows-terang.png" width="100%" alt="SuriotaDesk di Windows: ID dan password perangkat ini di kiri, lima perangkat di kanan, satu di antaranya online">
+</picture>
+
+### Arah berikutnya
+
+**Yang di bawah ini belum ada di aplikasi.** Gambarnya rancangan yang sedang kami tuju. Klik untuk membuka [prototipenya](https://gifarikemal.github.io/SuriotaDesk/): tombol Kendalikan, pencarian, dan mode gelapnya bisa dicoba.
 
 <a href="https://gifarikemal.github.io/SuriotaDesk/">
   <picture>

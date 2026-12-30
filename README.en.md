@@ -32,11 +32,12 @@ SuriotaDesk controls computers and phones remotely through a server you own. The
 
 | | Status |
 |---|---|
-| **Windows and Linux** | automated builds (*Pre-release*), not tested on many devices |
+| **Windows x64** | *Pre-release*. Tested against another laptop running official RustDesk: click, scroll, typing and clipboard, both ways |
+| **Windows ARM and Linux** | *Pre-release*, automated builds we have not tested |
 | **Android** | not yet. The official APK comes with the first release |
 | **Your own server** | ready, and we run it with the official RustDesk client |
 | **Automatic updates** | planned. Install new versions by hand for now |
-| **New interface** | planned. The app only has the new name, icons, logo and colors |
+| **New interface** | the main screen on Windows is done. The remote session bar, file transfer and phone screens come next |
 | **Windows certificate, iPhone** | not scheduled |
 
 ## Download
@@ -199,9 +200,18 @@ All of these come from RustDesk:
 
 Every change is in [`suriota.patch`](suriota.patch) and [`prepare.py`](prepare.py), a few minutes of reading.
 
-## Interface design
+## Interface
 
-**This is not in the app yet.** The images show the design we are working toward, with Indonesian text. Click to open the [prototype](https://gifarikemal.github.io/SuriotaDesk/): the connect buttons, search and dark mode all work.
+**This is the app, not a mockup.** Taken from release `1.5.5-2` on Windows, set to Indonesian. The ID, password and device names are examples.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/aplikasi-windows-gelap.png">
+  <img src="assets/aplikasi-windows-terang.png" width="100%" alt="SuriotaDesk on Windows: this device's ID and password on the left, five devices on the right, one of them online">
+</picture>
+
+### Where it is going
+
+**The images below are not in the app yet.** They show the design we are working toward, with Indonesian text. Click to open the [prototype](https://gifarikemal.github.io/SuriotaDesk/): the connect buttons, search and dark mode all work.
 
 <a href="https://gifarikemal.github.io/SuriotaDesk/">
   <picture>

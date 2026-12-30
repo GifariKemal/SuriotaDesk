@@ -37,8 +37,13 @@ def merek():
                                      ("0xFF2C8CFF", "0xFF2F74B8"), ("0xFF00B6F0", "0xFF2F74B8"), ("primary: Colors.blue", "primary: accent")])
     edit("flutter/android/app/src/main/res/values/ic_launcher_background.xml", [("#ffffff", "#1C5FA8")])
     edit("flutter/windows/runner/Runner.rc", [('"FileDescription", "RustDesk Remote Desktop"', '"FileDescription", "SuriotaDesk"'),
-                                              ('"ProductName", "RustDesk"', '"ProductName", "SuriotaDesk"')])
-    git("add", "-A", "--", "res", "flutter")
+                                              ('"ProductName", "RustDesk"', '"ProductName", "SuriotaDesk"'),
+                                              ('"CompanyName", "Purslane Tech Pte. Ltd."', '"CompanyName", "PT Surya Inovasi Prioritas (SURIOTA)"')])
+    # Yang diunduh pemakai adalah exe pembungkus (libs/portable). LegalCopyright RustDesk sengaja dibiarkan: itu hak cipta mereka.
+    for f in ("Cargo.toml", "libs/portable/Cargo.toml"):
+        edit(f, [('ProductName = "RustDesk"', 'ProductName = "SuriotaDesk"\nCompanyName = "PT Surya Inovasi Prioritas (SURIOTA)"'),
+                 ('FileDescription = "RustDesk Remote Desktop"', 'FileDescription = "SuriotaDesk"')])
+    git("add", "-A", "--", "res", "flutter", "Cargo.toml", "libs/portable/Cargo.toml")
     git("add", "-f", "--", *sorted(baru))  # .gitignore upstream mengabaikan logo.png dan variannya
 
 
