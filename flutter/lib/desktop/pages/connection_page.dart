@@ -39,16 +39,6 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   Timer? _updateTimer;
 
   double get em => 14.0;
-  double? get height => bind.isIncomingOnly() ? null : em * 2.4;
-
-  void onUsePublicServerGuide() {
-    const url = "https://rustdesk.com/pricing";
-    canLaunchUrlString(url).then((can) {
-      if (can) {
-        launchUrlString(url);
-      }
-    });
-  }
 
   @override
   void initState() {
@@ -79,37 +69,6 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               .marginOnly(left: em),
         );
 
-    setupServerWidget() => Flexible(
-          child: Offstage(
-            offstage: !(!_svcStopped.value &&
-                stateGlobal.svcStatus.value == SvcStatus.ready &&
-                _svcIsUsingPublicServer.value),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(', ', style: TextStyle(fontSize: em)),
-                Flexible(
-                  child: InkWell(
-                    onTap: onUsePublicServerGuide,
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            translate('setup_server_tip'),
-                            style: TextStyle(
-                                decoration: TextDecoration.underline,
-                                fontSize: em),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              ],
-            ),
-          ),
-        );
-
     basicWidget() => Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -131,14 +90,10 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                 : Flexible(child: _buildConnStatusMsg()),
             // stop
             if (!isIncomingOnly) startServiceWidget(),
-            // ready && public
-            // No need to show the guide if is custom client.
-            if (!isIncomingOnly) setupServerWidget(),
           ],
         );
 
     return Container(
-      height: height,
       child: Obx(() => isIncomingOnly
           ? Column(
               children: [
@@ -149,7 +104,20 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                     .marginOnly(top: 2.0, left: 22.0),
               ],
             )
-          : basicWidget()),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                basicWidget(),
+                if (!_svcStopped.value &&
+                    stateGlobal.svcStatus.value == SvcStatus.ready)
+                  Text(
+                    translate(_svcIsUsingPublicServer.value
+                        ? 'Via the public RustDesk server'
+                        : 'Via your own server'),
+                    style: sdTeks(13, SdWarna.of(context).redup),
+                  ).marginOnly(left: 41, top: 2),
+              ],
+            )),
     ).paddingOnly(right: isIncomingOnly ? 8 : 0);
   }
 

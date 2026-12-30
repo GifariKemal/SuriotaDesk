@@ -145,7 +145,12 @@ class _PeerTabPageState extends State<PeerTabPage>
   Widget _createSwitchBar(BuildContext context) {
     final model = Provider.of<PeerTabModel>(context);
     var counter = -1;
-    return ReorderableListView(
+    // Tab yang tidak dipilih menjadi ikon kalau semua tulisannya tidak muat.
+    return LayoutBuilder(builder: (context, batas) {
+      final ringkas =
+          batas.maxWidth < 126.0 * model.visibleEnabledOrderedIndexs.length;
+      counter = -1;
+      return ReorderableListView(
         buildDefaultDragHandles: false,
         onReorder: model.reorder,
         scrollDirection: Axis.horizontal,
@@ -172,6 +177,7 @@ class _PeerTabPageState extends State<PeerTabPage>
                 child: SdTab(
                     label: model.tabTooltip(t),
                     dipilih: selected,
+                    ikon: ringkas && !selected ? model.tabIcon(t) : null,
                     onTap: isOptionFixed(kOptionPeerTabIndex)
                         ? null
                         : () async {
@@ -206,6 +212,7 @@ class _PeerTabPageState extends State<PeerTabPage>
                     ),
                   )));
         }).toList());
+    });
   }
 
   Widget _createPeersView() {
