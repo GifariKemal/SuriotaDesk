@@ -198,7 +198,7 @@ All of these come from RustDesk:
 | Android application ID | `com.carriez.flutter_hbb` | `com.suriota.desk` |
 | Build targets | every platform | Windows, Linux (`.deb`), Android |
 
-Every change is in [`suriota.patch`](suriota.patch) and [`prepare.py`](prepare.py), a few minutes of reading.
+Every change is in [`suriota.patch`](suriota.patch), [`prepare.py`](prepare.py) and the [`tampilan`](tampilan) folder (the interface).
 
 ## Interface
 

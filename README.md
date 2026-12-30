@@ -198,7 +198,7 @@ Semua fungsi ini berasal dari RustDesk:
 | ID aplikasi Android | `com.carriez.flutter_hbb` | `com.suriota.desk` |
 | Target build | semua platform | Windows, Linux (`.deb`), Android |
 
-Seluruh perubahannya ada di [`suriota.patch`](suriota.patch) dan [`prepare.py`](prepare.py), bisa dibaca dalam beberapa menit.
+Seluruh perubahannya ada di [`suriota.patch`](suriota.patch), [`prepare.py`](prepare.py), dan folder [`tampilan`](tampilan).
 
 ## Tampilan
 
