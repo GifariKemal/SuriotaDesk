@@ -1,7 +1,8 @@
 """Siapkan repo rilis SuriotaDesk.
 
 python setup_github.py keys    lokal saja: buat key update + keystore Android di ~/.secrets/suriotadesk, isi config.json
-python setup_github.py repo    KELUAR ke GitHub: buat repo PUBLIK, environment, secret, deploy key, lalu push
+python setup_github.py repo    KELUAR ke GitHub: buat repo PUBLIK, pasang kunci, lalu push
+python setup_github.py kunci   KELUAR ke GitHub: hanya pasang environment, secret, dan deploy key di repo yang sudah ada
 
 Butuh: gh (sudah login), git, openssl, keytool (JDK), ssh-keygen. Cadangkan ~/.secrets/suriotadesk:
 kalau hilang, perangkat yang sudah terpasang tidak bisa menerima update lagi.
@@ -40,7 +41,7 @@ def keys():
     print(f"Key dibuat di {DIR}. Cadangkan folder itu.")
 
 
-def repo():
+def kunci():
     cfg = json.loads(CFG.read_text())
     R = cfg["repo"]
     if not cfg["update_public_key"] or not DIR.exists():
@@ -48,7 +49,6 @@ def repo():
     api = lambda path, method, body: run("gh", "api", "-X", method, f"repos/{R}{path}", "--input", "-", input=json.dumps(body).encode())
     secret = lambda name, val: run("gh", "secret", "set", name, "-R", R, "--env", ENV, input=val)
 
-    run("gh", "repo", "create", R, "--public", "--description", "Klien remote desktop SURIOTA, turunan RustDesk (AGPL-3.0)")
     api("/actions/permissions/workflow", "PUT", {"default_workflow_permissions": "write", "can_approve_pull_request_reviews": False})
     # Secret hanya terbaca workflow di branch main, bukan di tag yang berisi kode upstream
     api(f"/environments/{ENV}", "PUT", {"deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True}})
@@ -60,6 +60,11 @@ def repo():
     run("gh", "variable", "set", "RUSTDESK_UPDATE_ED25519_PUBLIC_KEY", "-R", R, "--body", cfg["update_public_key"])
     run("gh", "repo", "deploy-key", "add", str(DIR / "deploy_key.pub"), "-R", R, "--allow-write", "--title", "sync")
 
+
+def repo():
+    R = json.loads(CFG.read_text())["repo"]
+    run("gh", "repo", "create", R, "--public", "--description", "Klien remote desktop SURIOTA, turunan RustDesk (AGPL-3.0)")
+    kunci()
     with tempfile.TemporaryDirectory() as t:
         shutil.copytree(HERE, t, dirs_exist_ok=True, ignore=shutil.ignore_patterns("build", "__pycache__"))
         for c in (["init", "-q", "-b", "main"], ["add", "."], ["commit", "-qm", "SuriotaDesk: patch dan pipeline update"],
@@ -70,4 +75,4 @@ def repo():
 
 
 if __name__ == "__main__":
-    {"keys": keys, "repo": repo}[sys.argv[1] if len(sys.argv) > 1 else sys.exit(__doc__)]()
+    {"keys": keys, "kunci": kunci, "repo": repo}[sys.argv[1] if len(sys.argv) > 1 else sys.exit(__doc__)]()

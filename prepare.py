@@ -1,6 +1,6 @@
 """Siapkan source SuriotaDesk di fork/build: clone rilis RustDesk, terapkan patch, arahkan update ke repo kita.
 
-python prepare.py TAG        (mis. 1.5.5; stdlib saja, perlu git)
+python prepare.py TAG        (1.5.5 = rilis RustDesk, 1.5.5-2 = revisi kedua kita di atasnya; stdlib saja, perlu git)
 """
 import base64, json, pathlib, re, shutil, subprocess, sys
 
@@ -16,11 +16,14 @@ def edit(path, pairs):
     """Ganti teks; berhenti bila upstream berubah dan teksnya tidak ada lagi."""
     f = BUILD / path
     s = f.read_bytes().decode()
+    crlf = s.count("\r\n") == s.count("\n")  # sebagian file upstream seluruhnya CRLF, dan harus tetap begitu
+    if crlf:
+        s = s.replace("\r\n", "\n")
     for old, new in pairs:
         if old not in s:
             sys.exit(f"{path}: {old!r} tidak ditemukan, upstream berubah. Perbarui prepare.py.")
         s = s.replace(old, new)
-    f.write_bytes(s.encode())
+    f.write_bytes((s.replace("\n", "\r\n") if crlf else s).encode())
 
 
 def merek():
@@ -77,11 +80,65 @@ def tampilan():
     git("add", "-f", "--", "flutter/lib/suriota.dart", "flutter/assets/fonts")
 
 
+REVISI_RS = '''/// SURIOTA: release "1.5.5-2" is our second build on top of RustDesk 1.5.5. The app version stays 1.5.5.
+pub(crate) const SURIOTA_REVISION: u32 = 0;
+
+fn split_release_id(release_id: &str) -> (&str, u32) {
+    let id = release_id.strip_prefix('v').unwrap_or(release_id);
+    if let Some((base, revision)) = id.split_once('-') {
+        if revision.bytes().all(|b| b.is_ascii_digit()) && !revision.starts_with('0') {
+            if let Ok(n) = revision.parse() {
+                return (base, n);
+            }
+        }
+    }
+    (id, 0)
+}
+
+fn is_newer_release(release_id: &str, version: &str, revision: u32) -> bool {
+    let (base, n) = split_release_id(release_id);
+    (get_version_number(base), n) > (get_version_number(version), revision)
+}
+
+'''
+
+REVISI_UJI = '''    #[test]
+    fn suriota_revisions_are_ordered() {
+        assert_eq!(display_version_from_release_id("1.5.5-12").unwrap(), "1.5.5");
+        for bad in ["1.5.5-", "1.5.5-0", "1.5.5-rc1", "1.5.5-2-3", "1.5.5-+2"] {
+            assert!(display_version_from_release_id(bad).is_err(), "{bad}");
+        }
+        assert!(is_newer_release("1.5.5-3", "1.5.5", 2));
+        assert!(is_newer_release("1.5.5-10", "1.5.5", 9));
+        assert!(is_newer_release("1.5.6", "1.5.5", 12));
+        assert!(!is_newer_release("1.5.5-3", "1.5.5", 3));
+        assert!(!is_newer_release("1.5.5", "1.5.5", 2));
+        assert!(!is_newer_release("1.5.4-9", "1.5.5", 0));
+    }
+
+'''
+
+
+def revisi(n):
+    """Upstream menolak tag berakhiran -N, jadi revisi kita tidak akan pernah ditawarkan sebagai update."""
+    fn = "pub(crate) fn display_version_from_release_id("
+    uji = "    #[test]\n    fn rejects_untrusted_release_urls_and_unstable_versions() {"
+    edit("src/common.rs", [
+        (fn, REVISI_RS.replace("u32 = 0;", f"u32 = {n};") + fn),
+        ("let display_version = release_id.strip_prefix('v').unwrap_or(release_id);", "let (display_version, _) = split_release_id(release_id);"),
+        ("    let latest_release_version = display_version_from_release_id(&release_id)?;", "    display_version_from_release_id(&release_id)?;"),
+        ("if get_version_number(&latest_release_version) > get_version_number(crate::VERSION) {", "if is_newer_release(&release_id, crate::VERSION, SURIOTA_REVISION) {"),
+        (uji, REVISI_UJI + uji)])
+    if n:
+        edit("flutter/lib/desktop/pages/desktop_setting_page.dart", [("Text('${translate('Version')}: $version')", f"Text('${{translate('Version')}}: $version-{n}')")])
+
+
 def main():
     tag = sys.argv[1]
     cfg = json.loads((HERE / "config.json").read_text())
-    if not re.fullmatch(r"\d+\.\d+\.\d+", tag):
-        sys.exit("TAG harus x.y.z")
+    m = re.fullmatch(r"(\d+\.\d+\.\d+)(?:-([1-9]\d*))?", tag)
+    if not m:
+        sys.exit("TAG harus x.y.z atau x.y.z-N")
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", cfg["repo"]):
         sys.exit("config.json: repo harus OWNER/REPO")
     key = base64.b64decode(cfg["update_public_key"], validate=True)
@@ -90,13 +147,14 @@ def main():
     if BUILD.exists():
         sys.exit("fork/build sudah ada, pindahkan dulu")
 
-    git("-c", "advice.detachedHead=false", "clone", "-q", "--depth", "1", "--branch", tag, "--recurse-submodules",
+    git("-c", "advice.detachedHead=false", "clone", "-q", "--depth", "1", "--branch", m[1], "--recurse-submodules",
         "--shallow-submodules", "https://github.com/rustdesk/rustdesk.git", str(BUILD), cwd=HERE)
     git("checkout", "-q", "--orphan", "suriota")  # tanpa riwayat: clone dangkal tidak bisa di-push
     git("apply", "--index", str(HERE / "suriota.patch"))
     merek()
     tampilan()
     unzip_windows()
+    revisi(int(m[2] or 0))
     git("rm", "-qf", "flutter/build_fdroid.sh", ".github/workflows/fdroid.yml")  # F-Droid tidak dipakai, dan memicu false positive secret-scan
 
     owner, repo = cfg["repo"].split("/")

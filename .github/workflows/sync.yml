@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: "17 1 * * *" # 08:17 WIB
   workflow_dispatch:
+    inputs:
+      revisi:
+        description: "Bangun revisi kita sendiri, mis. 1.5.5-3. Kosong: periksa rilis RustDesk seperti tiap hari."
+        required: false
 permissions:
   contents: read
   issues: write
@@ -16,6 +20,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      REVISI: ${{ inputs.revisi }}
     steps:
       # Deploy key, bukan GITHUB_TOKEN: token bawaan tidak boleh push file workflow dan tidak memicu build.
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -27,16 +32,20 @@ jobs:
           issue() { # judul unik, jadi tidak dobel tiap hari
             [ -n "$(gh issue list --state all --limit 200 --json title --jq ".[]|select(.title==\"$1\")|.title")" ] || gh issue create --title "$1" --body "$2"
           }
-          TAG=$(gh api repos/rustdesk/rustdesk/releases/latest --jq .tag_name)
-          if [ -z "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
-            python3 prepare.py "$TAG" || { issue "RustDesk $TAG: patch gagal, perangkat belum dapat update" "$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"; exit 1; }
+          UP=$(gh api repos/rustdesk/rustdesk/releases/latest --jq .tag_name)
+          # Tag terbaru kita di atas rilis itu: 1.5.6, atau revisi 1.5.6-2, 1.5.6-3, ...
+          ADA=$(git ls-remote --tags --refs origin "refs/tags/$UP" "refs/tags/$UP-*" | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          BARU=$REVISI
+          [ -n "$BARU$ADA" ] || BARU=$UP
+          if [ -n "$BARU" ]; then
+            python3 prepare.py "$BARU" || { issue "RustDesk $BARU: patch gagal, perangkat belum dapat update" "$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"; exit 1; }
             git fetch -q ./build suriota
-            git push origin "FETCH_HEAD:refs/tags/$TAG"
+            git push origin "FETCH_HEAD:refs/tags/$BARU"
             exit 0
           fi
-          [ "$(gh release view --json tagName --jq .tagName 2>/dev/null || true)" = "$TAG" ] && exit 0
-          HAVE=$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)
-          for f in "rustdesk-$TAG-x86_64.exe" "rustdesk-$TAG-x86_64.deb" "rustdesk-$TAG-universal"; do
-            grep -qF "$f" <<<"$HAVE" || { issue "RustDesk $TAG: build belum lengkap" "Belum ada: $f. Cek $GITHUB_SERVER_URL/$GH_REPO/actions"; exit 0; }
+          [ "$(gh release view --json tagName --jq .tagName 2>/dev/null || true)" = "$ADA" ] && exit 0
+          HAVE=$(gh release view "$ADA" --json assets --jq '.assets[].name' 2>/dev/null || true)
+          for f in "rustdesk-$UP-x86_64.exe" "rustdesk-$UP-x86_64.deb" "rustdesk-$UP-universal"; do
+            grep -qF "$f" <<<"$HAVE" || { issue "SuriotaDesk $ADA: build belum lengkap" "Belum ada: $f. Cek $GITHUB_SERVER_URL/$GH_REPO/actions"; exit 0; }
           done
-          issue "SuriotaDesk $TAG siap terbit" "Coba rilisnya di satu perangkat, lalu jalankan: gh workflow run publish.yml -R $GH_REPO -f tag=$TAG"
+          issue "SuriotaDesk $ADA siap terbit" "Coba rilisnya di satu perangkat, lalu jalankan: gh workflow run publish.yml -R $GH_REPO -f tag=$ADA"

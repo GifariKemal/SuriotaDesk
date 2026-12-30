@@ -27,11 +27,12 @@ jobs:
       - name: Ambil hasil build
         run: |
           set -euo pipefail
-          [[ $TAG =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $TAG =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[1-9][0-9]*)?$ ]]
+          V=${TAG%%-*}; echo "V=$V" >> "$GITHUB_ENV" # nama file memakai versi RustDesk, tanpa nomor revisi kita
           CUR=$(gh release view --json tagName --jq .tagName 2>/dev/null || echo 0)
           [ "$(printf '%s\n' "$CUR" "$TAG" | sort -V | tail -1)" = "$TAG" ] || { echo "::error::$TAG lebih lama dari $CUR"; exit 1; }
           mkdir a
-          for f in "rustdesk-$TAG-x86_64.exe" "rustdesk-$TAG-aarch64.exe" "rustdesk-$TAG-x86_64.deb" "rustdesk-$TAG-universal*.apk"; do
+          for f in "rustdesk-$V-x86_64.exe" "rustdesk-$V-aarch64.exe" "rustdesk-$V-x86_64.deb" "rustdesk-$V-universal*.apk"; do
             gh release download "$TAG" -D a -p "$f"
           done
           gh api "repos/$GH_REPO/contents/src/update_metadata.rs?ref=$TAG" -H 'Accept: application/vnd.github.raw' > embedded.rs
@@ -53,15 +54,15 @@ jobs:
           RUSTDESK_UPDATE_ED25519_SEED: ${{ secrets.RUSTDESK_UPDATE_ED25519_SEED }}
         run: |
           set -euo pipefail
-          common=(--version "$TAG" --release-id "$TAG" --package-id rustdesk --release-base-url "$BASE/download")
+          common=(--version "$V" --release-id "$TAG" --package-id rustdesk --release-base-url "$BASE/download")
           gen=(venv/bin/python publish/generate_update_metadata.py)
           "${gen[@]}" check-key --rust-source embedded.rs
           "${gen[@]}" sign "${common[@]}" --published-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            --artifact windows x86_64 exe "a/rustdesk-$TAG-x86_64.exe" \
-            --artifact windows aarch64 exe "a/rustdesk-$TAG-aarch64.exe" \
+            --artifact windows x86_64 exe "a/rustdesk-$V-x86_64.exe" \
+            --artifact windows aarch64 exe "a/rustdesk-$V-aarch64.exe" \
             --metadata-out rustdesk-update.json --signature-out rustdesk-update.json.sig
           "${gen[@]}" verify "${common[@]}" --metadata rustdesk-update.json --signature rustdesk-update.json.sig \
-            --artifact "a/rustdesk-$TAG-x86_64.exe" --artifact "a/rustdesk-$TAG-aarch64.exe"
+            --artifact "a/rustdesk-$V-x86_64.exe" --artifact "a/rustdesk-$V-aarch64.exe"
           printf '{"url":"%s/tag/%s"}\n' "$BASE" "$TAG" > latest.json
           # APK hasil build bertanda tangan debug: buang, supaya tidak ada yang memasangnya
           gh release view "$TAG" --json assets --jq '.assets[].name|select(startswith("rustdesk-") and endswith(".apk"))' | while read -r n; do gh release delete-asset "$TAG" "$n" -y; done
