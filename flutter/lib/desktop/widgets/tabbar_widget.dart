@@ -1470,25 +1470,25 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
       required this.selectedTabBackgroundColor});
 
   static const light = TabbarTheme(
-      selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 162, 203, 241),
-      selectedTextColor: Colors.black,
-      unSelectedTextColor: Color.fromARGB(255, 112, 112, 112),
-      selectedIconColor: Color.fromARGB(255, 26, 26, 26),
-      unSelectedIconColor: Color.fromARGB(255, 96, 96, 96),
-      dividerColor: Color.fromARGB(255, 238, 238, 238),
+      selectedTabIconColor: Color(0xFF1C5FA8),
+      unSelectedTabIconColor: Color(0xFF7A8DA1),
+      selectedTextColor: Color(0xFF0F2A47),
+      unSelectedTextColor: Color(0xFF40566D),
+      selectedIconColor: Color(0xFF0F2A47),
+      unSelectedIconColor: Color(0xFF40566D),
+      dividerColor: Color(0xFFE0E7EF),
       hoverColor: Colors.white54,
       closeHoverColor: Colors.white,
       selectedTabBackgroundColor: Colors.white54);
 
   static const dark = TabbarTheme(
-      selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 30, 65, 98),
-      selectedTextColor: Colors.white,
-      unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
-      selectedIconColor: Color.fromARGB(255, 192, 192, 192),
-      unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
-      dividerColor: Color.fromARGB(255, 64, 64, 64),
+      selectedTabIconColor: Color(0xFF8FC1F5),
+      unSelectedTabIconColor: Color(0xFF7C94AC),
+      selectedTextColor: Color(0xFFEDF3F9),
+      unSelectedTextColor: Color(0xFFB1C2D3),
+      selectedIconColor: Color(0xFFB1C2D3),
+      unSelectedIconColor: Color(0xFFEDF3F9),
+      dividerColor: Color(0xFF24374B),
       hoverColor: Colors.black26,
       closeHoverColor: Colors.black,
       selectedTabBackgroundColor: Colors.black26);

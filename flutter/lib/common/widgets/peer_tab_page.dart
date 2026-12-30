@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/suriota.dart';
 import 'package:flutter_hbb/common/widgets/address_book.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/my_group.dart';
@@ -111,8 +112,14 @@ class _PeerTabPageState extends State<PeerTabPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Obx(() => SizedBox(
-              height: 32,
+              height: stateGlobal.isPortrait.isTrue ? 32 : 46,
               child: Container(
+                decoration: stateGlobal.isPortrait.isTrue
+                    ? null
+                    : BoxDecoration(
+                        border: Border(
+                            bottom: BorderSide(
+                                color: SdWarna.of(context).garis))),
                 padding: stateGlobal.isPortrait.isTrue
                     ? EdgeInsets.symmetric(horizontal: 2)
                     : null,
@@ -129,7 +136,7 @@ class _PeerTabPageState extends State<PeerTabPage>
                   ],
                 )),
               ),
-            ).paddingOnly(right: stateGlobal.isPortrait.isTrue ? 0 : 12)),
+            )),
         _createPeersView(),
       ],
     );
@@ -158,6 +165,21 @@ class _PeerTabPageState extends State<PeerTabPage>
             bottom: BorderSide(width: 2, color: color!),
           ));
           counter += 1;
+          if (!stateGlobal.isPortrait.value) {
+            return ReorderableDragStartListener(
+                key: ValueKey(t),
+                index: counter,
+                child: SdTab(
+                    label: model.tabTooltip(t),
+                    dipilih: selected,
+                    onTap: isOptionFixed(kOptionPeerTabIndex)
+                        ? null
+                        : () async {
+                            await handleTabSelection(t);
+                            await bind.setLocalFlutterOption(
+                                k: kOptionPeerTabIndex, v: t.toString());
+                          }));
+          }
           return ReorderableDragStartListener(
               key: ValueKey(t),
               index: counter,
@@ -206,7 +228,7 @@ class _PeerTabPageState extends State<PeerTabPage>
     }
     return Expanded(
         child: child.marginSymmetric(
-            vertical: (isDesktop || isWebDesktop) ? 12.0 : 6.0));
+            vertical: stateGlobal.isPortrait.isTrue ? 6.0 : 0));
   }
 
   Widget _createRefresh(

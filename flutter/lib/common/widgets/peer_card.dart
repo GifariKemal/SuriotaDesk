@@ -2,6 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/suriota.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/peer_tab_model.dart';
@@ -22,7 +23,7 @@ typedef PopupMenuEntryBuilder = Future<List<mod_menu.PopupMenuEntry<String>>>
 
 enum PeerUiType { grid, tile, list }
 
-final peerCardUiType = PeerUiType.grid.obs;
+final peerCardUiType = PeerUiType.list.obs;
 
 bool? hideUsernameOnCard;
 
@@ -94,8 +95,76 @@ class _PeerCardState extends State<_PeerCard>
         ));
   }
 
+  final _disorot = false.obs;
+
+  /// Tampilan daftar: satu baris dengan aksi yang langsung terlihat.
+  Widget _buildBaris(BuildContext context, Peer peer) {
+    hideUsernameOnCard ??=
+        bind.mainGetBuildinOption(key: kHideUsernameOnCard) == 'Y';
+    final PeerTabModel peerTabModel = Provider.of(context);
+    final host = hideUsernameOnCard == true || peer.username.isEmpty
+        ? peer.hostname
+        : peer.hostname.isEmpty
+            ? peer.username
+            : '${peer.username}@${peer.hostname}';
+    final nama = peer.alias.isNotEmpty
+        ? peer.alias
+        : peer.hostname.isNotEmpty
+            ? peer.hostname
+            : formatID(peer.id);
+    final keterangan = [
+      peer.platform,
+      if (host.isNotEmpty && host != nama) host,
+      if (_showNote(peer)) peer.note,
+    ].where((e) => e.isNotEmpty).join(', ');
+    return MouseRegion(
+      onEnter: (_) => _disorot.value = true,
+      onExit: (_) => _disorot.value = false,
+      child: gestureDetector(
+        child: Tooltip(
+          message: peer.tags.isNotEmpty
+              ? '${translate('Tags')}: ${peer.tags.join(', ')}'
+              : '',
+          child: Obx(() => SdBarisPerangkat(
+                nama: nama,
+                keterangan: keterangan,
+                id: formatID(peer.id),
+                platform: peer.platform,
+                online: peer.online,
+                disorot:
+                    _disorot.value || peerTabModel.isPeerSelected(peer.id),
+                berkunci: _shouldBuildPasswordIcon(peer),
+                tag: _frontN(peer.tags, 5)
+                    .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
+                    .toList()
+                    .cast<Color>(),
+                labelStatus: translate(peer.online ? 'Online' : 'Offline'),
+                labelSambung: translate('Connect'),
+                labelBerkas: translate('File'),
+                labelTerminal: translate('Terminal'),
+                onSambung: () => widget.connect(context, peer.id),
+                onBerkas: peer.online
+                    ? () => connect(context, peer.id, isFileTransfer: true)
+                    : null,
+                onTerminal: peer.online && !isTerminalMenuHidden()
+                    ? () => connect(context, peer.id, isTerminal: true)
+                    : null,
+                pilihan: peerTabModel.multiSelectionMode
+                    ? checkBoxOrActionMoreLandscape(peer, isTile: true)
+                    : null,
+                lain: checkBoxOrActionMoreLandscape(peer, isTile: true)
+                    .marginOnly(left: 6),
+              )),
+        ),
+      ),
+    );
+  }
+
   Widget _buildLandscape() {
     final peer = super.widget.peer;
+    if (peerCardUiType.value == PeerUiType.list) {
+      return _buildBaris(context, peer);
+    }
     var deco = Rx<BoxDecoration?>(
       BoxDecoration(
         border: Border.all(color: Colors.transparent, width: _borderWidth),

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/suriota.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
@@ -38,7 +39,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   Timer? _updateTimer;
 
   double get em => 14.0;
-  double? get height => bind.isIncomingOnly() ? null : em * 3;
+  double? get height => bind.isIncomingOnly() ? null : em * 2.4;
 
   void onUsePublicServerGuide() {
     const url = "https://rustdesk.com/pricing";
@@ -121,14 +122,13 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
                         stateGlobal.svcStatus.value == SvcStatus.connecting
                     ? kColorWarn
                     : (stateGlobal.svcStatus.value == SvcStatus.ready
-                        ? Color.fromARGB(255, 50, 190, 166)
-                        : Color.fromARGB(255, 224, 79, 95)),
+                        ? SdWarna.of(context).ok
+                        : SdWarna.of(context).gagal),
               ),
-            ).marginSymmetric(horizontal: em),
-            Container(
-              width: isIncomingOnly ? 226 : null,
-              child: _buildConnStatusMsg(),
-            ),
+            ).marginOnly(left: isIncomingOnly ? em : 24, right: isIncomingOnly ? em : 9),
+            isIncomingOnly
+                ? Container(width: 226, child: _buildConnStatusMsg())
+                : Flexible(child: _buildConnStatusMsg()),
             // stop
             if (!isIncomingOnly) startServiceWidget(),
             // ready && public
@@ -313,14 +313,12 @@ class _ConnectionPageState extends State<ConnectionPage>
               children: [
                 Flexible(child: _buildRemoteIDTextField(context)),
               ],
-            ).marginOnly(top: 22),
-            SizedBox(height: 12),
-            Divider().paddingOnly(right: 12),
+            ).marginOnly(top: 24, bottom: 14),
             Expanded(child: PeerTabPage()),
           ],
-        ).paddingOnly(left: 12.0)),
-        if (!isOutgoingOnly) const Divider(height: 1),
-        if (!isOutgoingOnly) OnlineStatusWidget()
+        ).paddingSymmetric(horizontal: 28)),
+        // Status ada di panel kiri; tanpa panel itu, tampilkan di sini.
+        if (isOutgoingOnly) OnlineStatusWidget()
       ],
     );
   }
@@ -378,17 +376,14 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
-    var w = Container(
-      width: 320 + 20 * 2,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
-      child: Ink(
-        child: Column(
+    final warna = SdWarna.of(context);
+    final tepi = OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: warna.tepi, width: 1.5));
+    return Ink(
+        child: Row(
           children: [
-            getConnectionPageTitle(context, false).marginOnly(bottom: 15),
-            Row(
+            Expanded(child: Row(
               children: [
                 Expanded(
                     child: RawAutocomplete<Peer>(
@@ -455,9 +450,10 @@ class _ConnectionPageState extends State<ConnectionPage>
                           keyboardType: TextInputType.visiblePassword,
                           focusNode: fieldFocusNode,
                           style: const TextStyle(
-                            fontFamily: 'WorkSans',
-                            fontSize: 22,
+                            fontFamily: sdHuruf,
+                            fontSize: 16,
                             height: 1.4,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                           maxLines: 1,
                           cursorColor:
@@ -465,11 +461,22 @@ class _ConnectionPageState extends State<ConnectionPage>
                           decoration: InputDecoration(
                               filled: false,
                               counterText: '',
-                              hintText: _idInputFocused.value
-                                  ? null
-                                  : translate('Enter Remote ID'),
+                              hintText: translate('Enter Remote ID'),
+                              hintStyle:
+                                  TextStyle(fontSize: 15, color: warna.redup),
+                              prefixIcon: Center(
+                                  widthFactor: 1,
+                                  child: SdIkon('cari', color: warna.redup)),
+                              prefixIconConstraints: const BoxConstraints(
+                                  minWidth: 46, maxHeight: 44),
+                              constraints: const BoxConstraints(
+                                  minHeight: 44, maxHeight: 44),
+                              enabledBorder: tepi,
+                              focusedBorder: tepi.copyWith(
+                                  borderSide: BorderSide(
+                                      color: warna.utama, width: 2.5)),
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 13)),
+                                  horizontal: 15, vertical: 10)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {
@@ -549,25 +556,18 @@ class _ConnectionPageState extends State<ConnectionPage>
                   },
                 )),
               ],
-            ),
+            )),
             Padding(
-              padding: const EdgeInsets.only(top: 13.0),
-              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                SizedBox(
-                  height: 28.0,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      onConnect();
-                    },
-                    child: Text(translate("Connect")),
-                  ),
-                ),
+              padding: const EdgeInsets.only(left: 10),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                SdTombol(translate('Connect'),
+                    tinggi: 44, onPressed: () => onConnect()),
                 const SizedBox(width: 8),
                 Container(
-                  height: 28.0,
-                  width: 28.0,
+                  height: 44.0,
+                  width: 44.0,
                   decoration: BoxDecoration(
-                    border: Border.all(color: Theme.of(context).dividerColor),
+                    border: Border.all(color: warna.tepi, width: 1.5),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
@@ -578,9 +578,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                               child: _menuOpen.value
                                   ? Transform.rotate(
                                       angle: pi,
-                                      child: Icon(IconFont.more, size: 14),
+                                      child: Icon(IconFont.more, size: 16),
                                     )
-                                  : Icon(IconFont.more, size: 14),
+                                  : Icon(IconFont.more, size: 16),
                               onTapDown: (e) {
                                 offset = e.globalPosition;
                               },
@@ -660,9 +660,6 @@ class _ConnectionPageState extends State<ConnectionPage>
             ),
           ],
         ),
-      ),
     );
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 600), child: w);
   }
 }
