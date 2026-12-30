@@ -676,7 +676,7 @@ index d5facfa..7fb0116 100644
    }
  }
 diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
-index 9fd123e..b8352a9 100644
+index 9fd123e..4118bd6 100644
 --- a/flutter/lib/desktop/pages/desktop_home_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_home_page.dart
 @@ -5,6 +5,7 @@ import 'dart:convert';
@@ -771,7 +771,7 @@ index 9fd123e..b8352a9 100644
                ],
              ),
              if (isOutgoingOnly)
-@@ -178,211 +200,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+@@ -178,211 +200,48 @@ class _DesktopHomePageState extends State<DesktopHomePage>
      );
    }
  
@@ -891,6 +891,11 @@ index 9fd123e..b8352a9 100644
 +          onSalinId: () => salin(model.serverId.text),
 +          onSalinPassword:
 +              sekaliPakai ? () => salin(model.serverPasswd.text) : null,
++          labelSalinSemua: translate('Copy ID and password'),
++          onSalinSemua: sekaliPakai
++              ? () => salin(
++                  'ID: ${model.serverId.text}\nPassword: ${model.serverPasswd.text}')
++              : null,
 +          onSegar:
 +              sekaliPakai ? () => bind.mainUpdateTemporaryPassword() : null,
 +          onUbah: bind.isDisableSettings()
@@ -1087,7 +1092,7 @@ index 49bd597..cf96222 100644
        fonts:
          - asset: assets/gestures.ttf
 diff --git a/src/lang/id.rs b/src/lang/id.rs
-index c72f333..01ffae1 100644
+index c72f333..12160cf 100644
 --- a/src/lang/id.rs
 +++ b/src/lang/id.rs
 @@ -2,12 +2,12 @@ lazy_static::lazy_static! {
@@ -1167,11 +1172,12 @@ index c72f333..01ffae1 100644
          ("ID", "ID"),
          ("Grid View", "Tampilan Kotak"),
          ("List View", "Tampilan Daftar"),
-@@ -834,5 +834,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+@@ -834,5 +834,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
          ("Enable Unicode input", "Aktifkan input Unicode"),
          ("unicode-input-tip", "Tangkap teks Unicode yang dikirim oleh alat seperti KeePassXC Auto-Type. Memerlukan sumber input 1."),
          ("Remote terminal access requires an active desktop session", "Akses terminal jarak jauh memerlukan sesi desktop yang aktif"),
 +        ("Copy", "Salin"),
 +        ("File", "File"),
++        ("Copy ID and password", "Salin ID dan password"),
      ].iter().cloned().collect();
  }
