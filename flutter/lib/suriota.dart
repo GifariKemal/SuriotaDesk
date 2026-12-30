@@ -172,7 +172,9 @@ class SdTombol extends StatelessWidget {
                   ? BorderSide(color: w.teks, width: 2)
                   : gaya == SdGaya.garis
                       ? BorderSide(color: w.tepi, width: 1.5)
-                      : BorderSide.none,
+                      : gaya == SdGaya.tint
+                          ? BorderSide(color: w.tepi.withOpacity(0.45))
+                          : BorderSide.none,
             )),
         textStyle: MaterialStatePropertyAll(
             sdTeks(14, teks, tebal: FontWeight.w600)),
@@ -201,12 +203,15 @@ class SdTombolIkon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = SdWarna.of(context);
-    final warna = color ?? w.teks;
+    final warna =
+        onPressed == null ? w.redup.withOpacity(0.45) : color ?? w.teks;
     return Tooltip(
       message: label == null ? tooltip : '',
       child: Semantics(
         button: true,
+        enabled: onPressed != null,
         label: tooltip,
+        onTap: onPressed,
         excludeSemantics: true,
         child: InkWell(
           onTap: onPressed,
@@ -276,6 +281,7 @@ class SdBarisPerangkat extends StatelessWidget {
     Key? key,
     required this.nama,
     required this.keterangan,
+    required this.rincian,
     required this.id,
     required this.platform,
     required this.online,
@@ -293,22 +299,29 @@ class SdBarisPerangkat extends StatelessWidget {
     this.berkunci = false,
   }) : super(key: key);
 
-  final String nama, keterangan, id, platform;
+  /// [keterangan] pendek dan selalu tampil; [rincian] (host, catatan) hanya saat ruangnya cukup.
+  final String nama, keterangan, rincian, id, platform;
   final bool online, disorot, berkunci;
   final String labelStatus, labelSambung, labelBerkas, labelTerminal;
   final VoidCallback onSambung;
   final VoidCallback? onBerkas, onTerminal;
   final Widget lain;
   final Widget? pilihan;
-  final List<Color> tag;
+  final List<(String, Color)> tag;
 
   @override
   Widget build(BuildContext context) {
     final w = SdWarna.of(context);
     return LayoutBuilder(builder: (context, batas) {
       final l = batas.maxWidth;
-      final denganId = l >= 560, denganLabel = l >= 800, denganStatus = l >= 440;
-      final aksi = pilihan == null && l >= 640;
+      final denganId = l >= 700, denganLabel = l >= 800, denganStatus = l >= 440;
+      final aksi = pilihan == null && l >= 520;
+      final bawah = [
+        if (!denganId) id,
+        if (!denganStatus && !online) labelStatus,
+        if (denganId || !aksi) keterangan,
+        if (denganId && rincian.isNotEmpty) rincian,
+      ].where((e) => e.isNotEmpty).join(', ');
       return Container(
         height: 64,
         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -325,8 +338,23 @@ class SdBarisPerangkat extends StatelessWidget {
               decoration: BoxDecoration(
                   color: w.tint, borderRadius: BorderRadius.circular(10)),
               child: SdIkon(sdIkonPlatform(platform),
-                  size: 22, color: w.tintTeks),
+                  size: 22, color: online ? w.tintTeks : w.redup),
             ),
+            if (!denganStatus)
+              Positioned(
+                right: -3,
+                top: -3,
+                child: Container(
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: online ? w.ok : w.latar,
+                    border: Border.all(
+                        color: online ? w.latar : w.redup, width: 2),
+                  ),
+                ),
+              ),
             if (berkunci)
               Positioned(
                 right: -4,
@@ -352,18 +380,11 @@ class SdBarisPerangkat extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: sdTeks(15, w.teks, tebal: FontWeight.w700, tinggi: 1.35)),
                   ),
-                  for (final c in tag.take(5))
-                    Container(
-                        width: 8,
-                        height: 8,
-                        margin: const EdgeInsets.only(left: 5),
-                        decoration:
-                            BoxDecoration(color: c, shape: BoxShape.circle)),
+                  if (denganStatus)
+                    for (final t in tag.take(denganId ? 2 : 1))
+                      _chipTag(t.$1, t.$2, w, denganId ? 110 : 72),
                 ]),
-                Text(
-                    denganId || keterangan.isEmpty
-                        ? (keterangan.isEmpty && !denganId ? id : keterangan)
-                        : '$id, $keterangan',
+                Text(bawah,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: sdTeks(13, w.redup, tinggi: 1.4)),
@@ -383,12 +404,21 @@ class SdBarisPerangkat extends StatelessWidget {
             SizedBox(
                 width: 92, child: SdStatus(online: online, label: labelStatus)),
           if (aksi) ...[
-            _aksi('berkas', labelBerkas, denganLabel, onBerkas),
-            _aksi('terminal', labelTerminal, denganLabel, onTerminal),
+            // Tetap digambar saat offline, redup, supaya kolom sejajar.
+            SdTombolIkon('berkas',
+                tooltip: labelBerkas,
+                label: denganLabel ? labelBerkas : null,
+                onPressed: onBerkas),
+            SdTombolIkon('terminal',
+                tooltip: labelTerminal,
+                label: denganLabel ? labelTerminal : null,
+                onPressed: onTerminal),
             const SizedBox(width: 6),
           ],
           if (pilihan == null)
-            SdTombol(labelSambung, onPressed: onSambung, gaya: SdGaya.tint),
+            SdTombol(labelSambung,
+                onPressed: onSambung,
+                gaya: online ? SdGaya.tint : SdGaya.garis),
           pilihan ?? lain,
         ]),
       );
@@ -396,15 +426,31 @@ class SdBarisPerangkat extends StatelessWidget {
   }
 }
 
-/// Aksi yang tidak berlaku (perangkat offline) disembunyikan tetapi tempatnya dipertahankan, supaya kolom tetap sejajar.
-Widget _aksi(String ikon, String label, bool denganLabel, VoidCallback? f) =>
-    Visibility(
-      visible: f != null,
-      maintainSize: true,
-      maintainAnimation: true,
-      maintainState: true,
-      child: SdTombolIkon(ikon,
-          tooltip: label, label: denganLabel ? label : null, onPressed: f),
+Widget _chipTag(String nama, Color warna, SdWarna w, double maks) =>
+    ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maks),
+      child: Container(
+        margin: const EdgeInsets.only(left: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: w.garis, width: 1.5),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                  color: warna, borderRadius: BorderRadius.circular(2))),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(nama,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: sdTeks(12, w.redup)),
+          ),
+        ]),
+      ),
     );
 
 /// Panel kiri: perangkat ini, dengan ID dan password untuk dibagikan.
@@ -437,7 +483,7 @@ class SdPerangkatIni extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(judul,
           style: sdTeks(18, w.teks, tebal: FontWeight.w700, tinggi: 1.33)),
-      const SizedBox(height: 2),
+      const SizedBox(height: 4),
       Text(penjelasan, style: ket),
       const SizedBox(height: 20),
       Text('ID', style: ket),
@@ -548,9 +594,10 @@ class SdKosong extends StatelessWidget {
           ExcludeSemantics(
             child: SvgPicture.string(
               '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170">'
-              '<path d="M84 122L150 62" stroke="${hex(w.sambung)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" fill="none"/>'
-              '<rect x="8" y="112" width="70" height="50" rx="12" fill="${hex(w.latar)}" stroke="${hex(w.tepi)}" stroke-width="4"/>'
-              '<rect x="146" y="8" width="106" height="76" rx="16" fill="${hex(w.tint)}" stroke="${hex(w.tepi)}" stroke-width="4"/>'
+              '<path d="M92 118L144 72" stroke="${hex(w.sambung)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14" fill="none"/>'
+              '<g stroke="${hex(w.tepi)}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'
+              '<rect x="18" y="104" width="66" height="44" rx="7" fill="${hex(w.tint)}"/><path d="M6 158H96" fill="none"/>'
+              '<rect x="146" y="8" width="106" height="72" rx="11" fill="${hex(w.tint)}"/><path d="M199 80V98M174 98H224" fill="none"/></g>'
               '</svg>',
               width: 220,
               height: 144,

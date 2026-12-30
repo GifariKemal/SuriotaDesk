@@ -5,7 +5,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Your Desktop", "Perangkat ini"),
         ("desk_tip", "Bagikan ID dan password ini kalau kamu butuh bantuan."),
         ("Password", "Kata sandi"),
-        ("Ready", "Siap menerima sambungan"),
+        ("Ready", "Siap dihubungi"),
         ("Established", "Didirikan"),
         ("connecting_status", "Menyambung ke server..."),
         ("Enable service", "Aktifkan Layanan"),

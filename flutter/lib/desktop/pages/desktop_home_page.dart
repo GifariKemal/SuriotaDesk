@@ -155,6 +155,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const OnlineStatusWidget(),
+                        if (!bind.isDisableSettings())
+                          SdTombolIkon('atur',
+                                  tooltip: translate('Settings'),
+                                  label: translate('Settings'),
+                                  onPressed: DesktopTabPage.onAddSetting)
+                              .marginOnly(left: 15),
                         loadPowered(context).marginOnly(left: 24),
                       ],
                     ).marginOnly(right: 12, bottom: 14),

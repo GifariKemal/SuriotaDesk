@@ -112,32 +112,34 @@ class _PeerCardState extends State<_PeerCard>
         : peer.hostname.isNotEmpty
             ? peer.hostname
             : formatID(peer.id);
-    final keterangan = [
-      peer.platform,
+    final rincian = [
       if (host.isNotEmpty && host != nama) host,
       if (_showNote(peer)) peer.note,
-    ].where((e) => e.isNotEmpty).join(', ');
+    ].join(', ');
     return MouseRegion(
       onEnter: (_) => _disorot.value = true,
       onExit: (_) => _disorot.value = false,
       child: gestureDetector(
         child: Tooltip(
-          message: peer.tags.isNotEmpty
-              ? '${translate('Tags')}: ${peer.tags.join(', ')}'
-              : '',
+          message: [
+            if (rincian.isNotEmpty) rincian,
+            if (peer.tags.isNotEmpty)
+              '${translate('Tags')}: ${peer.tags.join(', ')}',
+          ].join('\n'),
           child: Obx(() => SdBarisPerangkat(
                 nama: nama,
-                keterangan: keterangan,
+                keterangan: peer.platform,
+                rincian: rincian,
                 id: formatID(peer.id),
                 platform: peer.platform,
                 online: peer.online,
                 disorot:
                     _disorot.value || peerTabModel.isPeerSelected(peer.id),
                 berkunci: _shouldBuildPasswordIcon(peer),
-                tag: _frontN(peer.tags, 5)
-                    .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
-                    .toList()
-                    .cast<Color>(),
+                tag: [
+                  for (final t in _frontN(peer.tags, 2))
+                    ('$t', gFFI.abModel.getCurrentAbTagColor(t))
+                ],
                 labelStatus: translate(peer.online ? 'Online' : 'Offline'),
                 labelSambung: translate('Connect'),
                 labelBerkas: translate('File'),
