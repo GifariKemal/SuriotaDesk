@@ -266,6 +266,9 @@ Yes, with no time limit and no paid edition. The only cost is a server, if you r
 <summary><b>Can it control an Android phone?</b></summary>
 
 Yes. The phone being controlled has to turn on the screen sharing service and the accessibility permission. Android asks for screen recording permission again each time the service starts.
+
+> [!WARNING]
+> **Do not turn this on for a phone with banking apps.** While the accessibility permission is on, banking apps may block themselves, and anyone with that phone's ID and password can see and tap its screen. If it is already on, turn it off in Settings > Accessibility. Controlling a computer *from* the phone does not need this permission.
 </details>
 
 <details>

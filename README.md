@@ -266,6 +266,9 @@ Ya, tanpa batas waktu dan tanpa versi berbayar. Biayanya hanya server, kalau kam
 <summary><b>Bisa mengendalikan HP Android?</b></summary>
 
 Bisa. HP yang dikendalikan harus menyalakan layanan berbagi layar dan izin aksesibilitas. Android meminta izin rekam layar lagi tiap kali layanan dimulai.
+
+> [!WARNING]
+> **Jangan nyalakan di HP yang berisi aplikasi bank.** Selama izin aksesibilitas menyala, aplikasi bank bisa memblokir dirinya, dan siapa pun yang punya ID serta password HP itu bisa melihat dan mengetuk layarnya. Kalau terlanjur, matikan di Settings > Accessibility. Mengendalikan komputer *dari* HP tidak membutuhkan izin ini.
 </details>
 
 <details>
