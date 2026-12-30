@@ -59,3 +59,40 @@ jobs:
           grep -E "error •|error -" hasil.txt || echo "Tidak ada error."
           tail -1 hasil.txt
           ! grep -qE "error •|error -" hasil.txt
+  # Hanya kode Dart untuk Windows (app.so + aset). Dipasangkan ke folder data/ aplikasi yang sudah jadi untuk mencoba
+  # tampilan di aplikasi asli tanpa menunggu build penuh sekitar satu jam.
+  dart-windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - run: command -v unzip >/dev/null || { choco install unzip --yes --no-progress; echo "C:/ProgramData/chocolatey/bin" >> "$GITHUB_PATH"; }
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: python prepare.py "$TAG"
+      - name: Ambil kode penghubung Dart-Rust dari build terakhir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=bridge-artifact" --jq '.artifacts[0].workflow_run.id')
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n bridge-artifact -D build
+      - name: Kompilasi Dart
+        working-directory: build/flutter
+        run: |
+          ROOT=$(dirname "$(dirname "$(command -v flutter)")")
+          git -C "$ROOT" apply "$GITHUB_WORKSPACE/build/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+          flutter precache --windows
+          flutter pub get --enforce-lockfile
+          flutter assemble --output=keluar -dTargetPlatform=windows-x64 -dBuildMode=release -dTargetFile=lib/main.dart -dTreeShakeIcons=true release_bundle_windows-x64_assets
+          find keluar -name app.so -o -name AssetManifest.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dart-windows
+          path: |
+            build/flutter/keluar/**/app.so
+            build/flutter/keluar/**/flutter_assets
