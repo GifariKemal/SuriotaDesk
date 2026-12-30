@@ -1302,8 +1302,21 @@ index 49bd597..cf96222 100644
      - family: GestureIcons
        fonts:
          - asset: assets/gestures.ttf
+diff --git a/src/lang/en.rs b/src/lang/en.rs
+index 306ee6a..ee7835e 100644
+--- a/src/lang/en.rs
++++ b/src/lang/en.rs
+@@ -33,7 +33,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Insert Lock", "Insert lock"),
+         ("Set Password", "Set password"),
+         ("OS Password", "OS password"),
+-        ("install_tip", "Due to UAC, RustDesk can not work properly as the remote side in some cases. To avoid UAC, please click the button below to install RustDesk to the system."),
++        ("install_tip", "Install it so this computer can be fully controlled, including admin prompts."),
+         ("config_acc", "In order to control your Desktop remotely, you need to grant RustDesk \"Accessibility\" permissions."),
+         ("config_screen", "In order to access your Desktop remotely, you need to grant RustDesk \"Screen Recording\" permissions."),
+         ("Installation Path", "Installation path"),
 diff --git a/src/lang/id.rs b/src/lang/id.rs
-index c72f333..7a142ad 100644
+index c72f333..3220e0d 100644
 --- a/src/lang/id.rs
 +++ b/src/lang/id.rs
 @@ -2,12 +2,12 @@ lazy_static::lazy_static! {
@@ -1339,7 +1352,7 @@ index c72f333..7a142ad 100644
          ("Set Password", "Tetapkan kata sandi"),
          ("OS Password", "Kata Sandi OS"),
 -        ("install_tip", "Karena UAC, RustDesk tidak dapat bekerja dengan baik sebagai sisi remote dalam beberapa kasus. Untuk menghindari UAC, silakan klik tombol di bawah ini untuk menginstal RustDesk ke sistem."),
-+        ("install_tip", "Pasang aplikasi supaya komputer ini bisa dikendalikan penuh, termasuk saat Windows meminta izin admin."),
++        ("install_tip", "Pasang supaya komputer ini bisa dikendalikan penuh, termasuk di layar izin admin."),
          ("Click to upgrade", "Klik untuk upgrade"),
          ("Configure", "Konfigurasi"),
          ("config_acc", "Agar bisa mengontrol Desktopmu dari jarak jauh, kamu harus memberikan izin \"Aksesibilitas\" untuk RustDesk."),
