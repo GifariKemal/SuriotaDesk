@@ -343,7 +343,7 @@ index c1e9883..d651443 100644
        BoxDecoration(
          border: Border.all(color: Colors.transparent, width: _borderWidth),
 diff --git a/flutter/lib/common/widgets/peer_tab_page.dart b/flutter/lib/common/widgets/peer_tab_page.dart
-index 2bda4b6..53b5679 100644
+index 2bda4b6..cd2846a 100644
 --- a/flutter/lib/common/widgets/peer_tab_page.dart
 +++ b/flutter/lib/common/widgets/peer_tab_page.dart
 @@ -2,6 +2,7 @@ import 'dart:ui' as ui;
@@ -375,7 +375,7 @@ index 2bda4b6..53b5679 100644
                  )),
                ),
 -            ).paddingOnly(right: stateGlobal.isPortrait.isTrue ? 0 : 12)),
-+            ),
++            )),
          _createPeersView(),
        ],
      );

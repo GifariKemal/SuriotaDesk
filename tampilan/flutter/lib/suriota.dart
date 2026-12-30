@@ -83,6 +83,20 @@ const _ikon = {
   'lain': 'M12 5h.01M12 12h.01M12 19h.01',
 };
 
+TextStyle sdTeks(double ukuran, Color warna,
+        {FontWeight tebal = FontWeight.w500,
+        double? tinggi,
+        double spasi = 0.07,
+        bool angka = false}) =>
+    TextStyle(
+        fontFamily: sdHuruf,
+        fontSize: ukuran,
+        height: tinggi,
+        fontWeight: tebal,
+        wordSpacing: ukuran * spasi,
+        fontFeatures: angka ? const [FontFeature.tabularFigures()] : null,
+        color: warna);
+
 /// Ikon garis 24 x 24 dengan satu ketebalan untuk seluruh aplikasi.
 class SdIkon extends StatelessWidget {
   const SdIkon(this.nama, {Key? key, this.size = 20, this.color})
@@ -160,8 +174,8 @@ class SdTombol extends StatelessWidget {
                       ? BorderSide(color: w.tepi, width: 1.5)
                       : BorderSide.none,
             )),
-        textStyle: const MaterialStatePropertyAll(TextStyle(
-            fontFamily: sdHuruf, fontSize: 14, fontWeight: FontWeight.w600)),
+        textStyle: MaterialStatePropertyAll(
+            sdTeks(14, teks, tebal: FontWeight.w600)),
       ),
       child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
@@ -211,8 +225,7 @@ class SdTombolIkon extends StatelessWidget {
                 if (label != null) ...[
                   const SizedBox(width: 6),
                   Text(label!,
-                      style: TextStyle(
-                          fontFamily: sdHuruf, fontSize: 14, color: warna)),
+                      style: sdTeks(14, warna)),
                 ],
               ],
             ),
@@ -250,11 +263,8 @@ class SdStatus extends StatelessWidget {
         child: Text(label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-                fontFamily: sdHuruf,
-                fontSize: 14,
-                fontWeight: online ? FontWeight.w600 : FontWeight.w400,
-                color: warna)),
+            style: sdTeks(14, warna,
+                tebal: online ? FontWeight.w600 : FontWeight.w500)),
       ),
     ]);
   }
@@ -340,12 +350,7 @@ class SdBarisPerangkat extends StatelessWidget {
                     child: Text(nama,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontFamily: sdHuruf,
-                            fontSize: 15,
-                            height: 1.35,
-                            fontWeight: FontWeight.w600,
-                            color: w.teks)),
+                        style: sdTeks(15, w.teks, tebal: FontWeight.w700, tinggi: 1.35)),
                   ),
                   for (final c in tag.take(5))
                     Container(
@@ -361,11 +366,7 @@ class SdBarisPerangkat extends StatelessWidget {
                         : '$id, $keterangan',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontFamily: sdHuruf,
-                        fontSize: 13,
-                        height: 1.4,
-                        color: w.redup)),
+                    style: sdTeks(13, w.redup, tinggi: 1.4)),
               ],
             ),
           ),
@@ -376,27 +377,14 @@ class SdBarisPerangkat extends StatelessWidget {
               child: Text(id,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontFamily: sdHuruf,
-                      fontSize: 14,
-                      wordSpacing: 1.5,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: w.teks)),
+                  style: sdTeks(14, w.teks, angka: true, spasi: 0.12)),
             ),
           if (denganStatus)
             SizedBox(
                 width: 92, child: SdStatus(online: online, label: labelStatus)),
           if (aksi) ...[
-            if (onBerkas != null)
-              SdTombolIkon('berkas',
-                  tooltip: labelBerkas,
-                  label: denganLabel ? labelBerkas : null,
-                  onPressed: onBerkas),
-            if (onTerminal != null)
-              SdTombolIkon('terminal',
-                  tooltip: labelTerminal,
-                  label: denganLabel ? labelTerminal : null,
-                  onPressed: onTerminal),
+            _aksi('berkas', labelBerkas, denganLabel, onBerkas),
+            _aksi('terminal', labelTerminal, denganLabel, onTerminal),
             const SizedBox(width: 6),
           ],
           if (pilihan == null)
@@ -407,6 +395,17 @@ class SdBarisPerangkat extends StatelessWidget {
     });
   }
 }
+
+/// Aksi yang tidak berlaku (perangkat offline) disembunyikan tetapi tempatnya dipertahankan, supaya kolom tetap sejajar.
+Widget _aksi(String ikon, String label, bool denganLabel, VoidCallback? f) =>
+    Visibility(
+      visible: f != null,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: SdTombolIkon(ikon,
+          tooltip: label, label: denganLabel ? label : null, onPressed: f),
+    );
 
 /// Panel kiri: perangkat ini, dengan ID dan password untuk dibagikan.
 class SdPerangkatIni extends StatelessWidget {
@@ -434,16 +433,10 @@ class SdPerangkatIni extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = SdWarna.of(context);
-    final ket = TextStyle(
-        fontFamily: sdHuruf, fontSize: 13.5, height: 1.4, color: w.redup);
+    final ket = sdTeks(13.5, w.redup, tinggi: 1.4);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(judul,
-          style: TextStyle(
-              fontFamily: sdHuruf,
-              fontSize: 18,
-              height: 1.33,
-              fontWeight: FontWeight.w700,
-              color: w.teks)),
+          style: sdTeks(18, w.teks, tebal: FontWeight.w700, tinggi: 1.33)),
       const SizedBox(height: 2),
       Text(penjelasan, style: ket),
       const SizedBox(height: 20),
@@ -455,14 +448,11 @@ class SdPerangkatIni extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: SelectableText(id,
                 maxLines: 1,
-                style: TextStyle(
-                    fontFamily: sdHuruf,
-                    fontSize: 26,
-                    height: 1.3,
-                    wordSpacing: 2.5,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: w.teks)),
+                style: sdTeks(26, w.teks,
+                    tebal: FontWeight.w700,
+                    tinggi: 1.3,
+                    spasi: 0.12,
+                    angka: true)),
           ),
         ),
         SdTombolIkon('salin',
@@ -533,11 +523,8 @@ class SdTab extends StatelessWidget {
                       color: dipilih ? w.teks : Colors.transparent))),
           child: Text(label,
               maxLines: 1,
-              style: TextStyle(
-                  fontFamily: sdHuruf,
-                  fontSize: 14,
-                  fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
-                  color: dipilih ? w.teks : w.redup)),
+              style: sdTeks(14, dipilih ? w.teks : w.redup,
+                  tebal: dipilih ? FontWeight.w700 : FontWeight.w500)),
         ),
       ),
     );
@@ -560,13 +547,13 @@ class SdKosong extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ExcludeSemantics(
             child: SvgPicture.string(
-              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150">'
-              '<path d="M66 118L150 46" stroke="${hex(w.sambung)}" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13" fill="none"/>'
-              '<rect x="14" y="88" width="72" height="50" rx="12" fill="${hex(w.latar)}" stroke="${hex(w.tepi)}" stroke-width="4"/>'
-              '<rect x="98" y="10" width="108" height="76" rx="16" fill="${hex(w.tint)}" stroke="${hex(w.tepi)}" stroke-width="4"/>'
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170">'
+              '<path d="M84 122L150 62" stroke="${hex(w.sambung)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15" fill="none"/>'
+              '<rect x="8" y="112" width="70" height="50" rx="12" fill="${hex(w.latar)}" stroke="${hex(w.tepi)}" stroke-width="4"/>'
+              '<rect x="146" y="8" width="106" height="76" rx="16" fill="${hex(w.tint)}" stroke="${hex(w.tepi)}" stroke-width="4"/>'
               '</svg>',
-              width: 200,
-              height: 136,
+              width: 220,
+              height: 144,
             ),
           ),
           const SizedBox(height: 18),
@@ -574,11 +561,7 @@ class SdKosong extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 380),
             child: Text(pesan,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontFamily: sdHuruf,
-                    fontSize: 15,
-                    height: 1.5,
-                    color: w.redup)),
+                style: sdTeks(15, w.redup, tinggi: 1.5)),
           ),
         ]),
       ),

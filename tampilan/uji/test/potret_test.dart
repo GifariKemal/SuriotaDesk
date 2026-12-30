@@ -117,8 +117,12 @@ void main() {
         await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('potret/${mode.name}-${l.toInt()}.png'));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        // Alat ini mengukur piksel. Pada 1x huruf tipis terbaca pucat, jadi diukur pada 3x.
+        tester.view.physicalSize = Size(l * 3, t * 3);
+        tester.view.devicePixelRatio = 3;
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
       });
     }
     testWidgets('kosong ${mode.name}', (tester) async {
@@ -131,6 +135,25 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('potret/${mode.name}-kosong.png'));
     });
   }
+
+  test('kontras warna memenuhi WCAG AA', () {
+    double k(Color a, Color b) {
+      final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+      return x > y ? x / y : y / x;
+    }
+
+    for (final w in [SdWarna.terang, SdWarna.gelap]) {
+      for (final latar in [w.latar, w.latar2]) {
+        for (final teks in [w.teks, w.redup, w.ok, w.gagal, w.awas]) {
+          expect(k(teks, latar), greaterThanOrEqualTo(4.5), reason: '$teks di $latar');
+        }
+        expect(k(w.tepi, latar), greaterThanOrEqualTo(3), reason: 'garis tepi di $latar');
+        expect(k(w.sambung, latar), greaterThanOrEqualTo(3), reason: 'jembatan di $latar');
+      }
+      expect(k(w.utamaTeks, w.utama), greaterThanOrEqualTo(4.5));
+      expect(k(w.tintTeks, w.tint), greaterThanOrEqualTo(4.5));
+    }
+  });
 
   testWidgets('teks diperbesar 1,5 kali tidak meluber', (tester) async {
     tester.view.physicalSize = const Size(900, 640);
