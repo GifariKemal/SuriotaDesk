@@ -40,7 +40,7 @@ Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
             onSegar: () {},
             onUbah: () {},
           ))),
-          const Align(alignment: Alignment.centerLeft, child: SdStatus(online: true, label: 'Siap menerima sambungan')),
+          const Align(alignment: Alignment.centerLeft, child: SdStatus(online: true, label: 'Siap dihubungi')),
           const SizedBox(height: 6),
           Align(alignment: Alignment.centerLeft, child: SdTombolIkon('atur', tooltip: 'Pengaturan', label: 'Pengaturan', onPressed: () {})),
           ]),

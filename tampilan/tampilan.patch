@@ -1087,7 +1087,7 @@ index 49bd597..cf96222 100644
        fonts:
          - asset: assets/gestures.ttf
 diff --git a/src/lang/id.rs b/src/lang/id.rs
-index c72f333..4d5b2db 100644
+index c72f333..01ffae1 100644
 --- a/src/lang/id.rs
 +++ b/src/lang/id.rs
 @@ -2,12 +2,12 @@ lazy_static::lazy_static! {
@@ -1100,7 +1100,7 @@ index c72f333..4d5b2db 100644
 +        ("desk_tip", "Bagikan ID dan password ini kalau kamu butuh bantuan."),
          ("Password", "Kata sandi"),
 -        ("Ready", "Sudah siap"),
-+        ("Ready", "Siap menerima sambungan"),
++        ("Ready", "Siap dihubungi"),
          ("Established", "Didirikan"),
 -        ("connecting_status", "Menghubungkan ke RustDesk..."),
 +        ("connecting_status", "Menyambung ke server..."),

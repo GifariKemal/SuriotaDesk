@@ -319,7 +319,7 @@ class SdBarisPerangkat extends StatelessWidget {
       final bawah = [
         if (!denganId) id,
         if (!denganStatus && !online) labelStatus,
-        keterangan,
+        if (denganId || !aksi) keterangan,
         if (denganId && rincian.isNotEmpty) rincian,
       ].where((e) => e.isNotEmpty).join(', ');
       return Container(
@@ -382,7 +382,7 @@ class SdBarisPerangkat extends StatelessWidget {
                   ),
                   if (denganStatus)
                     for (final t in tag.take(denganId ? 2 : 1))
-                      _chipTag(t.$1, t.$2, w),
+                      _chipTag(t.$1, t.$2, w, denganId ? 110 : 72),
                 ]),
                 Text(bawah,
                     maxLines: 1,
@@ -426,7 +426,9 @@ class SdBarisPerangkat extends StatelessWidget {
   }
 }
 
-Widget _chipTag(String nama, Color warna, SdWarna w) => Flexible(
+Widget _chipTag(String nama, Color warna, SdWarna w, double maks) =>
+    ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maks),
       child: Container(
         margin: const EdgeInsets.only(left: 8),
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
