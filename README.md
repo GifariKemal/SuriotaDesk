@@ -26,7 +26,7 @@
 
 SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri. Mesinnya [RustDesk](https://github.com/rustdesk/rustdesk): Rust untuk inti, Flutter untuk tampilan. Repo ini menambahkan brand, jalur update sendiri, dan skrip pemasangan. Kami membuatnya untuk dipakai di PT Surya Inovasi Prioritas (SURIOTA), Batam, dan membukanya untuk siapa saja.
 
-**Kenapa bukan RustDesk langsung?** Untuk kebanyakan orang, pakai saja [RustDesk resmi](https://rustdesk.com). SuriotaDesk berguna kalau kamu ingin melihat contoh fork yang tetap mengikuti rilis upstream, dengan nama dan jalur update sendiri.
+**Untuk siapa?** Tim IT yang ingin memegang servernya sendiri dan memasang klien ke banyak perangkat dengan satu skrip. Skrip server dan pemasang di repo ini sudah kami pakai. Aplikasi bermerek SuriotaDesk masih tahap awal. Kalau kamu hanya butuh remote desktop siap pakai, [RustDesk resmi](https://rustdesk.com) sudah cukup.
 
 ## Yang tersedia hari ini
 
@@ -35,8 +35,9 @@ SuriotaDesk mengendalikan komputer dan HP dari jauh, lewat server milik sendiri.
 | **Windows dan Linux** | hasil build otomatis (*Pre-release*), belum diuji di banyak perangkat |
 | **Android** | belum ada. APK resmi muncul bersama rilis pertama |
 | **Server sendiri** | siap dipakai, sudah kami jalankan dengan klien RustDesk resmi |
-| **Update otomatis** | belum dinyalakan, untuk sekarang pasang versi baru sendiri |
-| **Tampilan baru** | masih rancangan. Aplikasinya baru berganti nama, ikon, logo, dan warna |
+| **Update otomatis** | rencana. Untuk sekarang pasang versi baru sendiri |
+| **Tampilan baru** | rencana. Aplikasinya baru berganti nama, ikon, logo, dan warna |
+| **Sertifikat Windows, iPhone** | belum dijadwalkan |
 
 ## Unduh
 
@@ -60,6 +61,14 @@ Nama file masih `rustdesk-` karena sistem build dan update bawaan mencarinya den
 > [!WARNING]
 > File `.exe` belum punya sertifikat code signing, jadi Windows SmartScreen akan memperingatkan. Cocokkan SHA-256 file dengan yang tertulis di halaman rilis sebelum membukanya: `Get-FileHash .\nama-file.exe`
 
+### Coba dalam tiga langkah
+
+1. Unduh dan buka aplikasinya di dua perangkat. Di Ubuntu atau Debian: `sudo apt install ./rustdesk-<versi>-x86_64.deb`
+2. Di komputer yang akan dikendalikan, catat **ID** dan **password sekali pakai** di jendela utamanya.
+3. Di perangkat lain, ketik ID itu, tekan sambungkan, lalu masukkan password.
+
+Tanpa pengaturan tambahan, sambungan ini lewat server publik RustDesk. Untuk memakai server sendiri, lanjut ke [Pakai server sendiri](#pakai-server-sendiri).
+
 ## Cara kerjanya
 
 <p align="center">
@@ -82,41 +91,89 @@ Server punya dua tugas. `hbbs` mencatat ID dan mempertemukan perangkat. `hbbr` m
 
 </details>
 
-## Rancangan tampilan
+## Pakai server sendiri
 
-**Ini belum ada di aplikasi.** Gambar di bawah adalah rancangan yang sedang kami tuju. Klik untuk membuka [prototipenya](https://gifarikemal.github.io/SuriotaDesk/): tombol Kendalikan, pencarian, dan mode gelapnya bisa dicoba.
+> [!IMPORTANT]
+> Tanpa server sendiri, aplikasi memakai server publik milik RustDesk. Kami tidak menyediakan server untuk umum.
 
-<a href="https://gifarikemal.github.io/SuriotaDesk/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/layar-windows-gelap.png">
-    <img src="assets/layar-windows-terang.png" width="100%" alt="Prototipe Windows: daftar perangkat dengan ROG dalam keadaan tersambung">
-  </picture>
-</a>
+**Yang dibutuhkan:** satu server Linux dengan IP publik dan Docker Compose, serta [uv](https://docs.astral.sh/uv/) dan Python 3 di laptopmu. Ambil repo ini **di server dan di laptop**, lalu jalankan semua perintah dari foldernya:
 
-<p align="center">
-  <img src="assets/layar-hp-1.png" width="23%" alt="Prototipe iPhone: daftar perangkat">
-  <img src="assets/layar-hp-2.png" width="23%" alt="Prototipe iPhone: sedang mengendalikan komputer">
-  <img src="assets/layar-hp-3.png" width="23%" alt="Prototipe Android: membagikan layar dengan izin terpisah">
-  <img src="assets/layar-hp-4.png" width="23%" alt="Prototipe Android: permintaan masuk dari perangkat yang belum dikenal">
-</p>
+```bash
+git clone https://github.com/GifariKemal/SuriotaDesk
+cd SuriotaDesk
+```
+
+**1. Di server: buka port** di firewall:
+
+| Port | Untuk |
+|---|---|
+| `21115/tcp` | uji jenis NAT |
+| `21116/tcp` dan `21116/udp` | pendaftaran ID dan penyambungan |
+| `21117/tcp` | relay |
+
+Biarkan `21118` dan `21119` tertutup kalau tidak memakai klien web. Keduanya percaya pada header IP yang bisa dipalsukan.
+
+**2. Di server: jalankan**, lalu catat public key-nya. Key muncul di log setelah tulisan `Key:`.
+
+```bash
+docker compose -f server/compose.yml up -d
+docker compose -f server/compose.yml logs hbbs | grep "Key:"
+```
+
+**3. Di laptop: periksa.** Semua baris harus diawali `OK`. Opsi `--public` ikut memastikan port `21118` dan `21119` tertutup.
+
+```bash
+python server/check_server.py server.contoh.com PUBLIC_KEY --public
+```
+
+**4. Di laptop: buat paket klien** berisi alamat dan key servermu:
+
+```bash
+uv run client/make_config.py server.contoh.com PUBLIC_KEY
+```
+
+Untuk sekarang paket ini memasang **klien RustDesk resmi**, jalur yang sudah kami uji. Setelah rilis pertama SuriotaDesk terbit, klien kami dipasang dengan:
+
+```bash
+uv run client/make_config.py server.contoh.com PUBLIC_KEY GifariKemal/SuriotaDesk
+```
+
+**5. Di tiap perangkat: pasang.** Salin file dari `client/dist/` di laptop ke perangkatnya:
+
+| Perangkat | Cara |
+|---|---|
+| Windows | PowerShell sebagai admin: `powershell -ExecutionPolicy Bypass -File install-windows.ps1` |
+| Ubuntu, Debian | `sudo bash install-linux.sh` |
+| Android | pasang APK universal dari [rilis RustDesk](https://github.com/rustdesk/rustdesk/releases/latest), buka Settings, ketuk ikon QR, lalu scan `android-qr.png` dari layar laptop |
+
+Untuk mesin tanpa operator, tambahkan `-Unattended` di Windows atau `--unattended` di Linux. Password acaknya ditampilkan sekali saja.
+
+> [!TIP]
+> Bagikan `client/dist/` ke tim saja, karena siapa pun yang punya key bisa memakai relay-mu.
 
 <details>
-<summary><b>Layar lain: sesi remote dan kirim file</b></summary>
-<br>
-<img src="assets/layar-sesi.png" width="100%" alt="Prototipe Linux yang sedang mengendalikan komputer Windows">
-<br><br>
-<img src="assets/layar-file.png" width="100%" alt="Prototipe kirim file, 67 persen">
+<summary><b>Mengisi alamat server lewat aplikasi, tanpa skrip</b></summary>
+
+Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat servermu dan **Key** dengan public key dari langkah 2. Kolom lain boleh kosong.
+
 </details>
 
-### Terang dan gelap
+<details>
+<summary><b>Key bocor, atau server perlu diperbarui</b></summary>
 
-Tiap layar dirancang untuk kedua mode, dan kontras teksnya di atas standar WCAG AA. Gambar di halaman ini juga ikut mode GitHub-mu.
+- **Ganti key:** hentikan server, hapus `id_ed25519` dan `id_ed25519.pub` dari volume `rustdesk-data`, lalu jalankan lagi. Server membuat key baru, dan semua klien harus dipasangi key itu.
+- **Perbarui server:** ganti versi image di `server/compose.yml`, lalu jalankan `docker compose -f server/compose.yml up -d`. ID dan key tetap, karena tersimpan di volume.
+- **Cadangkan volume itu.** Kalau key hilang, semua klien harus diatur ulang.
 
-<p align="center">
-  <a href="https://gifarikemal.github.io/SuriotaDesk/"><img src="assets/mode-id.svg" width="680" alt="Jendela SuriotaDesk berganti dari mode terang ke mode gelap"></a>
-</p>
+</details>
 
-Aturan warna, huruf, dan geraknya ada di [STYLING.md](STYLING.md).
+## Keamanan
+
+- **Isi sesi terenkripsi** di antara dua perangkat. Relay hanya meneruskan data yang tidak bisa dibacanya.
+- **Pasang key server di semua klien.** Dengan key itu klien bisa memastikan ia berbicara dengan perangkat yang benar.
+- **Pemilik server tetap melihat** ID dan alamat IP mana yang saling tersambung.
+- **File Windows belum bersertifikat.** SHA-256 tiap file ada di halaman rilis, dan [log pembuatannya](https://github.com/GifariKemal/SuriotaDesk/actions) terbuka.
+- **Siapa yang mengelola:** PT Surya Inovasi Prioritas (SURIOTA), Batam, [suriota.com](https://suriota.com). Repo ini ada di akun GitHub pengelolanya, dan kunci penanda update dipegang SURIOTA.
 
 ## Yang bisa dilakukan
 
@@ -142,85 +199,43 @@ Semua fungsi ini berasal dari RustDesk:
 
 Seluruh perubahannya ada di [`suriota.patch`](suriota.patch) dan [`prepare.py`](prepare.py), bisa dibaca dalam beberapa menit.
 
-## Keamanan
+## Rancangan tampilan
 
-- **Isi sesi terenkripsi** di antara dua perangkat. Relay hanya meneruskan data yang tidak bisa dibacanya.
-- **Pasang key server di semua klien.** Dengan key itu klien bisa memastikan ia berbicara dengan perangkat yang benar.
-- **Pemilik server tetap melihat** ID dan alamat IP mana yang saling tersambung.
-- **File Windows belum bersertifikat.** SHA-256 tiap file ada di halaman rilis, dan [log pembuatannya](https://github.com/GifariKemal/SuriotaDesk/actions) terbuka.
-- **Siapa yang mengelola:** PT Surya Inovasi Prioritas (SURIOTA), Batam, [suriota.com](https://suriota.com). Repo ini ada di akun GitHub pengelolanya, dan kunci penanda update dipegang SURIOTA.
+**Ini belum ada di aplikasi.** Gambar di bawah adalah rancangan yang sedang kami tuju. Klik untuk membuka [prototipenya](https://gifarikemal.github.io/SuriotaDesk/): tombol Kendalikan, pencarian, dan mode gelapnya bisa dicoba.
 
-## Pakai server sendiri
+<a href="https://gifarikemal.github.io/SuriotaDesk/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/layar-windows-gelap.png">
+    <img src="assets/layar-windows-terang.png" width="100%" alt="Prototipe Windows: daftar perangkat dengan ROG dalam keadaan tersambung">
+  </picture>
+</a>
 
-> [!IMPORTANT]
-> Tanpa server sendiri, aplikasi memakai server publik milik RustDesk. Kami tidak menyediakan server untuk umum.
+<p align="center">
+  <img src="assets/layar-hp-1.png" width="23%" alt="Prototipe iPhone: daftar perangkat">
+  <img src="assets/layar-hp-2.png" width="23%" alt="Prototipe iPhone: sedang mengendalikan komputer">
+  <img src="assets/layar-hp-3.png" width="23%" alt="Prototipe Android: membagikan layar dengan izin terpisah">
+  <img src="assets/layar-hp-4.png" width="23%" alt="Prototipe Android: permintaan masuk dari perangkat yang belum dikenal">
+</p>
 
-**Yang dibutuhkan:** satu server Linux dengan IP publik dan Docker Compose, serta [uv](https://docs.astral.sh/uv/) dan Python 3 di laptopmu. Perintah di bawah dijalankan dari folder repo ini, di server maupun di laptop:
-
-```bash
-git clone https://github.com/GifariKemal/SuriotaDesk
-cd SuriotaDesk
-```
-
-**1. Buka port** di firewall server:
-
-| Port | Untuk |
-|---|---|
-| `21115/tcp` | uji jenis NAT |
-| `21116/tcp` dan `21116/udp` | pendaftaran ID dan penyambungan |
-| `21117/tcp` | relay |
-
-Biarkan `21118` dan `21119` tertutup kalau tidak memakai klien web. Keduanya percaya pada header IP yang bisa dipalsukan.
-
-**2. Jalankan servernya**, lalu catat public key-nya dari log:
-
-```bash
-docker compose -f server/compose.yml up -d
-docker compose -f server/compose.yml logs hbbs | grep "Key:"
-```
-
-**3. Periksa dari laptop.** Semua baris harus diawali `OK`. Opsi `--public` ikut memastikan port `21118` dan `21119` tertutup.
-
-```bash
-python server/check_server.py server.contoh.com PUBLIC_KEY --public
-```
-
-**4. Buat paket klien** berisi alamat dan key servermu:
-
-```bash
-uv run client/make_config.py server.contoh.com PUBLIC_KEY
-```
-
-Untuk sekarang paket ini memasang **klien RustDesk resmi**, jalur yang sudah kami uji. Setelah rilis pertama SuriotaDesk terbit, tambahkan `GifariKemal/SuriotaDesk` di akhir perintah untuk memakai klien kami.
-
-**5. Pasang di tiap perangkat** dari folder `client/dist/`:
-
-| Perangkat | Cara |
-|---|---|
-| Windows | PowerShell sebagai admin: `powershell -ExecutionPolicy Bypass -File install-windows.ps1` |
-| Ubuntu, Debian | `sudo bash install-linux.sh` |
-| Android | pasang aplikasinya, buka Settings, ketuk ikon QR, lalu scan `android-qr.png` |
-
-Untuk mesin tanpa operator, tambahkan `-Unattended` di Windows atau `--unattended` di Linux. Password acaknya ditampilkan sekali saja.
-
-> [!TIP]
-> Bagikan `client/dist/` ke tim saja, karena siapa pun yang punya key bisa memakai relay-mu.
+Dari kiri: daftar perangkat, mengendalikan komputer, membagikan layar HP, dan permintaan masuk dari perangkat yang belum dikenal.
 
 <details>
-<summary><b>Mengisi alamat server lewat aplikasi, tanpa skrip</b></summary>
-
-Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat servermu dan **Key** dengan public key dari langkah 2. Kolom lain boleh kosong.
-
+<summary><b>Layar lain: sesi remote dan kirim file</b></summary>
+<br>
+<img src="assets/layar-sesi.png" width="100%" alt="Prototipe Linux yang sedang mengendalikan komputer Windows">
+<br><br>
+<img src="assets/layar-file.png" width="100%" alt="Prototipe kirim file, 67 persen">
 </details>
 
-<details>
-<summary><b>Key bocor, atau server perlu diperbarui</b></summary>
+### Terang dan gelap
 
-- **Ganti key:** hentikan server, hapus `id_ed25519` dan `id_ed25519.pub` dari volume `rustdesk-data`, lalu jalankan lagi. Server membuat key baru, dan semua klien harus dipasangi key itu.
-- **Perbarui server:** ganti versi image di `server/compose.yml`, lalu jalankan `docker compose -f server/compose.yml up -d`. ID dan key tetap, karena tersimpan di volume.
-- **Cadangkan volume itu.** Kalau key hilang, semua klien harus diatur ulang.
+Tiap layar dirancang untuk kedua mode, dan kontras teksnya di atas standar WCAG AA. Gambar di halaman ini juga ikut mode GitHub-mu.
 
-</details>
+<p align="center">
+  <a href="https://gifarikemal.github.io/SuriotaDesk/"><img src="assets/mode-id.svg" width="680" alt="Jendela SuriotaDesk berganti dari mode terang ke mode gelap"></a>
+</p>
+
+Aturan warna, huruf, dan geraknya ada di [STYLING.md](STYLING.md).
 
 ## Update
 
@@ -239,16 +254,25 @@ Buka Settings > Network > ID/Relay server. Isi **ID server** dengan alamat serve
 | Linux | timer harian dari pemasang di `client/`, ditunda selama ada sesi, SHA-256 diperiksa |
 | Android | pemberitahuan di aplikasi, dipasang manual |
 
-## Sudah dan belum
+## Pertanyaan umum
 
-- [x] Nama, ikon, logo, dan warna di source
-- [x] Server sendiri, diuji antara Windows dan Android memakai klien RustDesk resmi
-- [x] Prototipe tampilan terang dan gelap
-- [ ] Rilis pertama yang dicoba di Windows, Linux, dan Android
-- [ ] Update otomatis dari repo ini dinyalakan
-- [ ] Tata letak baru di kode Flutter
-- [ ] Sertifikat code signing untuk Windows
-- [ ] iPhone
+<details>
+<summary><b>Gratis?</b></summary>
+
+Ya, tanpa batas waktu dan tanpa versi berbayar. Biayanya hanya server, kalau kamu memakai server sendiri.
+</details>
+
+<details>
+<summary><b>Bisa mengendalikan HP Android?</b></summary>
+
+Bisa. HP yang dikendalikan harus menyalakan layanan berbagi layar dan izin aksesibilitas. Android meminta izin rekam layar lagi tiap kali layanan dimulai.
+</details>
+
+<details>
+<summary><b>Kenapa belum ada iPhone?</b></summary>
+
+iOS tidak mengizinkan aplikasi mengendalikan layar iPhone dari luar. iPhone sebagai pengendali mungkin, tapi belum dibangun di repo ini.
+</details>
 
 ## Untuk developer
 
@@ -289,26 +313,6 @@ Lanjutkan dengan [panduan build RustDesk](https://rustdesk.com/docs/en/dev/build
 
 Tidak mau memasang alat build? Buat repo sendiri, isi `repo` di `config.json`, jalankan `prepare.py`, lalu push hasilnya sebagai tag. GitHub Actions di repo itu yang membangunnya.
 
-</details>
-
-## Pertanyaan umum
-
-<details>
-<summary><b>Gratis?</b></summary>
-
-Ya, tanpa batas waktu dan tanpa versi berbayar. Biayanya hanya server, kalau kamu memakai server sendiri.
-</details>
-
-<details>
-<summary><b>Bisa mengendalikan HP Android?</b></summary>
-
-Bisa. HP yang dikendalikan harus menyalakan layanan berbagi layar dan izin aksesibilitas. Android meminta izin rekam layar lagi tiap kali layanan dimulai.
-</details>
-
-<details>
-<summary><b>Kenapa belum ada iPhone?</b></summary>
-
-iOS tidak mengizinkan aplikasi mengendalikan layar iPhone dari luar. iPhone sebagai pengendali mungkin, tapi belum dibangun di repo ini.
 </details>
 
 ## Ikut membantu
