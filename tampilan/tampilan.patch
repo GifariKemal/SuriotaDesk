@@ -1,0 +1,1152 @@
+diff --git a/flutter/lib/common.dart b/flutter/lib/common.dart
+index 21c9a58..b287e07 100644
+--- a/flutter/lib/common.dart
++++ b/flutter/lib/common.dart
+@@ -29,6 +29,7 @@ import 'package:window_manager/window_manager.dart';
+ import 'package:window_size/window_size.dart' as window_size;
+ 
+ import '../consts.dart';
++import 'package:flutter_hbb/suriota.dart';
+ import 'common/widgets/overlay.dart';
+ import 'mobile/pages/file_manager_page.dart';
+ import 'mobile/pages/remote_page.dart';
+@@ -167,28 +168,28 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
+   final Color? divider;
+ 
+   static final light = ColorThemeExtension(
+-    border: Color(0xFFCCCCCC),
+-    border2: Color(0xFFBBBBBB),
++    border: Color(0xFFE0E7EF),
++    border2: Color(0xFF7A8DA1),
+     border3: Colors.black26,
+-    highlight: Color(0xFFE5E5E5),
++    highlight: Color(0xFFE8F0F9),
+     drag_indicator: Colors.grey[800],
+     shadow: Colors.black,
+     errorBannerBg: Color(0xFFFDEEEB),
+-    me: Colors.green,
++    me: Color(0xFF1B7F45),
+     toastBg: Colors.black.withOpacity(0.6),
+     toastText: Colors.white,
+     divider: Colors.black38,
+   );
+ 
+   static final dark = ColorThemeExtension(
+-    border: Color(0xFF555555),
++    border: Color(0xFF24374B),
+     border2: Color(0xFFE5E5E5),
+     border3: Colors.white24,
+-    highlight: Color(0xFF3F3F3F),
++    highlight: Color(0xFF1B344F),
+     drag_indicator: Colors.grey,
+     shadow: Colors.grey,
+     errorBannerBg: Color(0xFF470F2D),
+-    me: Colors.greenAccent,
++    me: Color(0xFF62D394),
+     toastBg: Colors.white.withOpacity(0.6),
+     toastText: Colors.black,
+     divider: Colors.white38,
+@@ -248,12 +249,12 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
+ class MyTheme {
+   MyTheme._();
+ 
+-  static const Color grayBg = Color(0xFFEFEFF2);
++  static const Color grayBg = Color(0xFFF5F8FC);
+   static const Color accent = Color(0xFF2F74B8);
+   static const Color accent50 = Color(0x772F74B8);
+   static const Color accent80 = Color(0xAA2F74B8);
+-  static const Color canvasColor = Color(0xFF212121);
+-  static const Color border = Color(0xFFCCCCCC);
++  static const Color canvasColor = Color(0xFF0C1826);
++  static const Color border = Color(0xFFE0E7EF);
+   static const Color idColor = Color(0xFF2F74B8);
+   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
+   static const Color cmIdColor = Color(0xFF21790B);
+@@ -373,7 +374,8 @@ class MyTheme {
+     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
+     useMaterial3: false,
+     brightness: Brightness.light,
+-    hoverColor: Color.fromARGB(255, 224, 224, 224),
++    fontFamily: sdHuruf,
++    hoverColor: Color(0xFFE8F0F9),
+     scaffoldBackgroundColor: Colors.white,
+     dialogBackgroundColor: Colors.white,
+     appBarTheme: AppBarTheme(
+@@ -382,10 +384,10 @@ class MyTheme {
+     dialogTheme: DialogTheme(
+       elevation: 15,
+       shape: RoundedRectangleBorder(
+-        borderRadius: BorderRadius.circular(18.0),
++        borderRadius: BorderRadius.circular(8.0),
+         side: BorderSide(
+           width: 1,
+-          color: grayBg,
++          color: Color(0xFFE0E7EF),
+         ),
+       ),
+     ),
+@@ -401,17 +403,18 @@ class MyTheme {
+           )
+         : null,
+     textTheme: const TextTheme(
+-        titleLarge: TextStyle(fontSize: 19, color: Colors.black87),
+-        titleSmall: TextStyle(fontSize: 14, color: Colors.black87),
+-        bodySmall: TextStyle(fontSize: 12, color: Colors.black87, height: 1.25),
++        titleLarge: TextStyle(fontSize: 19, color: Color(0xFF0F2A47)),
++        titleSmall: TextStyle(fontSize: 14, color: Color(0xFF0F2A47)),
++        bodySmall: TextStyle(fontSize: 12, color: Color(0xFF0F2A47), height: 1.25),
+         bodyMedium:
+-            TextStyle(fontSize: 14, color: Colors.black87, height: 1.25),
++            TextStyle(fontSize: 14, color: Color(0xFF0F2A47), height: 1.25),
+         labelLarge: TextStyle(fontSize: 16.0, color: MyTheme.accent80)),
+     cardColor: grayBg,
+-    hintColor: Color(0xFFAAAAAA),
++    hintColor: Color(0xFF40566D),
++    dividerColor: Color(0xFFE0E7EF),
+     visualDensity: VisualDensity.adaptivePlatformDensity,
+     tabBarTheme: const TabBarTheme(
+-      labelColor: Colors.black87,
++      labelColor: Color(0xFF0F2A47),
+     ),
+     tooltipTheme: tooltipTheme(),
+     splashColor: (isDesktop || isWebDesktop) ? Colors.transparent : null,
+@@ -422,14 +425,15 @@ class MyTheme {
+             style: TextButton.styleFrom(
+               splashFactory: NoSplash.splashFactory,
+               shape: RoundedRectangleBorder(
+-                borderRadius: BorderRadius.circular(18.0),
++                borderRadius: BorderRadius.circular(8.0),
+               ),
+             ),
+           )
+         : mobileTextButtonTheme,
+     elevatedButtonTheme: ElevatedButtonThemeData(
+       style: ElevatedButton.styleFrom(
+-        backgroundColor: MyTheme.accent,
++        backgroundColor: Color(0xFF1C5FA8),
++        foregroundColor: Colors.white,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(8.0),
+         ),
+@@ -438,7 +442,7 @@ class MyTheme {
+     outlinedButtonTheme: OutlinedButtonThemeData(
+       style: OutlinedButton.styleFrom(
+         backgroundColor: grayBg,
+-        foregroundColor: Colors.black87,
++        foregroundColor: Color(0xFF0F2A47),
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(8.0),
+         ),
+@@ -452,13 +456,15 @@ class MyTheme {
+         style:
+             MenuStyle(backgroundColor: MaterialStatePropertyAll(Colors.white))),
+     colorScheme: ColorScheme.light(
+-        primary: accent, secondary: accent, background: grayBg),
++        primary: Color(0xFF1C5FA8),
++        secondary: accent,
++        background: grayBg),
+     popupMenuTheme: PopupMenuThemeData(
+         color: Colors.white,
+         shape: RoundedRectangleBorder(
+           side: BorderSide(
+               color: (isDesktop || isWebDesktop)
+-                  ? Color(0xFFECECEC)
++                  ? Color(0xFFE0E7EF)
+                   : Colors.transparent),
+           borderRadius: BorderRadius.all(Radius.circular(8.0)),
+         )),
+@@ -471,26 +477,29 @@ class MyTheme {
+   static ThemeData darkTheme = ThemeData(
+     useMaterial3: false,
+     brightness: Brightness.dark,
+-    hoverColor: Color.fromARGB(255, 45, 46, 53),
+-    scaffoldBackgroundColor: Color(0xFF18191E),
+-    dialogBackgroundColor: Color(0xFF18191E),
++    fontFamily: sdHuruf,
++    hoverColor: Color(0xFF1B344F),
++    dividerColor: Color(0xFF24374B),
++    hintColor: Color(0xFFB1C2D3),
++    scaffoldBackgroundColor: Color(0xFF0C1826),
++    dialogBackgroundColor: Color(0xFF0C1826),
+     appBarTheme: AppBarTheme(
+       shadowColor: Colors.transparent,
+     ),
+     dialogTheme: DialogTheme(
+       elevation: 15,
+       shape: RoundedRectangleBorder(
+-        borderRadius: BorderRadius.circular(18.0),
++        borderRadius: BorderRadius.circular(8.0),
+         side: BorderSide(
+           width: 1,
+-          color: Color(0xFF24252B),
++          color: Color(0xFF122133),
+         ),
+       ),
+     ),
+     scrollbarTheme: scrollbarThemeDark,
+     inputDecorationTheme: (isDesktop || isWebDesktop)
+         ? InputDecorationTheme(
+-            fillColor: Color(0xFF24252B),
++            fillColor: Color(0xFF122133),
+             filled: true,
+             isDense: true,
+             border: OutlineInputBorder(
+@@ -509,7 +518,7 @@ class MyTheme {
+         color: accent80,
+       ),
+     ),
+-    cardColor: Color(0xFF24252B),
++    cardColor: Color(0xFF122133),
+     visualDensity: VisualDensity.adaptivePlatformDensity,
+     tabBarTheme: const TabBarTheme(
+       labelColor: Colors.white70,
+@@ -525,15 +534,15 @@ class MyTheme {
+               disabledForegroundColor: Colors.white70,
+               foregroundColor: Colors.white70,
+               shape: RoundedRectangleBorder(
+-                borderRadius: BorderRadius.circular(18.0),
++                borderRadius: BorderRadius.circular(8.0),
+               ),
+             ),
+           )
+         : mobileTextButtonTheme,
+     elevatedButtonTheme: ElevatedButtonThemeData(
+       style: ElevatedButton.styleFrom(
+-        backgroundColor: MyTheme.accent,
+-        foregroundColor: Colors.white,
++        backgroundColor: Color(0xFF8FC1F5),
++        foregroundColor: Color(0xFF0C1826),
+         disabledForegroundColor: Colors.white70,
+         disabledBackgroundColor: Colors.white10,
+         shape: RoundedRectangleBorder(
+@@ -543,7 +552,7 @@ class MyTheme {
+     ),
+     outlinedButtonTheme: OutlinedButtonThemeData(
+       style: OutlinedButton.styleFrom(
+-        backgroundColor: Color(0xFF24252B),
++        backgroundColor: Color(0xFF122133),
+         side: BorderSide(color: Colors.white12, width: 0.5),
+         disabledForegroundColor: Colors.white70,
+         foregroundColor: Colors.white70,
+@@ -558,11 +567,11 @@ class MyTheme {
+     listTileTheme: listTileTheme,
+     menuBarTheme: MenuBarThemeData(
+         style: MenuStyle(
+-            backgroundColor: MaterialStatePropertyAll(Color(0xFF121212)))),
++            backgroundColor: MaterialStatePropertyAll(Color(0xFF122133)))),
+     colorScheme: ColorScheme.dark(
+-      primary: accent,
+-      secondary: accent,
+-      background: Color(0xFF24252B),
++      primary: Color(0xFF8FC1F5),
++      secondary: Color(0xFF8FC1F5),
++      background: Color(0xFF122133),
+     ),
+     popupMenuTheme: PopupMenuThemeData(
+         shape: RoundedRectangleBorder(
+diff --git a/flutter/lib/common/widgets/peer_card.dart b/flutter/lib/common/widgets/peer_card.dart
+index c1e9883..d651443 100644
+--- a/flutter/lib/common/widgets/peer_card.dart
++++ b/flutter/lib/common/widgets/peer_card.dart
+@@ -2,6 +2,7 @@ import 'package:bot_toast/bot_toast.dart';
+ import 'package:flutter/gestures.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
++import 'package:flutter_hbb/suriota.dart';
+ import 'package:flutter_hbb/common/widgets/dialog.dart';
+ import 'package:flutter_hbb/consts.dart';
+ import 'package:flutter_hbb/models/peer_tab_model.dart';
+@@ -22,7 +23,7 @@ typedef PopupMenuEntryBuilder = Future<List<mod_menu.PopupMenuEntry<String>>>
+ 
+ enum PeerUiType { grid, tile, list }
+ 
+-final peerCardUiType = PeerUiType.grid.obs;
++final peerCardUiType = PeerUiType.list.obs;
+ 
+ bool? hideUsernameOnCard;
+ 
+@@ -94,8 +95,76 @@ class _PeerCardState extends State<_PeerCard>
+         ));
+   }
+ 
++  final _disorot = false.obs;
++
++  /// Tampilan daftar: satu baris dengan aksi yang langsung terlihat.
++  Widget _buildBaris(BuildContext context, Peer peer) {
++    hideUsernameOnCard ??=
++        bind.mainGetBuildinOption(key: kHideUsernameOnCard) == 'Y';
++    final PeerTabModel peerTabModel = Provider.of(context);
++    final host = hideUsernameOnCard == true || peer.username.isEmpty
++        ? peer.hostname
++        : peer.hostname.isEmpty
++            ? peer.username
++            : '${peer.username}@${peer.hostname}';
++    final nama = peer.alias.isNotEmpty
++        ? peer.alias
++        : peer.hostname.isNotEmpty
++            ? peer.hostname
++            : formatID(peer.id);
++    final keterangan = [
++      peer.platform,
++      if (host.isNotEmpty && host != nama) host,
++      if (_showNote(peer)) peer.note,
++    ].where((e) => e.isNotEmpty).join(', ');
++    return MouseRegion(
++      onEnter: (_) => _disorot.value = true,
++      onExit: (_) => _disorot.value = false,
++      child: gestureDetector(
++        child: Tooltip(
++          message: peer.tags.isNotEmpty
++              ? '${translate('Tags')}: ${peer.tags.join(', ')}'
++              : '',
++          child: Obx(() => SdBarisPerangkat(
++                nama: nama,
++                keterangan: keterangan,
++                id: formatID(peer.id),
++                platform: peer.platform,
++                online: peer.online,
++                disorot:
++                    _disorot.value || peerTabModel.isPeerSelected(peer.id),
++                berkunci: _shouldBuildPasswordIcon(peer),
++                tag: _frontN(peer.tags, 5)
++                    .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
++                    .toList()
++                    .cast<Color>(),
++                labelStatus: translate(peer.online ? 'Online' : 'Offline'),
++                labelSambung: translate('Connect'),
++                labelBerkas: translate('File'),
++                labelTerminal: translate('Terminal'),
++                onSambung: () => widget.connect(context, peer.id),
++                onBerkas: peer.online
++                    ? () => connect(context, peer.id, isFileTransfer: true)
++                    : null,
++                onTerminal: peer.online && !isTerminalMenuHidden()
++                    ? () => connect(context, peer.id, isTerminal: true)
++                    : null,
++                pilihan: peerTabModel.multiSelectionMode
++                    ? checkBoxOrActionMoreLandscape(peer, isTile: true)
++                    : null,
++                lain: checkBoxOrActionMoreLandscape(peer, isTile: true)
++                    .marginOnly(left: 6),
++              )),
++        ),
++      ),
++    );
++  }
++
+   Widget _buildLandscape() {
+     final peer = super.widget.peer;
++    if (peerCardUiType.value == PeerUiType.list) {
++      return _buildBaris(context, peer);
++    }
+     var deco = Rx<BoxDecoration?>(
+       BoxDecoration(
+         border: Border.all(color: Colors.transparent, width: _borderWidth),
+diff --git a/flutter/lib/common/widgets/peer_tab_page.dart b/flutter/lib/common/widgets/peer_tab_page.dart
+index 2bda4b6..53b5679 100644
+--- a/flutter/lib/common/widgets/peer_tab_page.dart
++++ b/flutter/lib/common/widgets/peer_tab_page.dart
+@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
+ 
+ import 'package:bot_toast/bot_toast.dart';
+ import 'package:flutter/material.dart';
++import 'package:flutter_hbb/suriota.dart';
+ import 'package:flutter_hbb/common/widgets/address_book.dart';
+ import 'package:flutter_hbb/common/widgets/dialog.dart';
+ import 'package:flutter_hbb/common/widgets/my_group.dart';
+@@ -111,8 +112,14 @@ class _PeerTabPageState extends State<PeerTabPage>
+       crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+         Obx(() => SizedBox(
+-              height: 32,
++              height: stateGlobal.isPortrait.isTrue ? 32 : 46,
+               child: Container(
++                decoration: stateGlobal.isPortrait.isTrue
++                    ? null
++                    : BoxDecoration(
++                        border: Border(
++                            bottom: BorderSide(
++                                color: SdWarna.of(context).garis))),
+                 padding: stateGlobal.isPortrait.isTrue
+                     ? EdgeInsets.symmetric(horizontal: 2)
+                     : null,
+@@ -129,7 +136,7 @@ class _PeerTabPageState extends State<PeerTabPage>
+                   ],
+                 )),
+               ),
+-            ).paddingOnly(right: stateGlobal.isPortrait.isTrue ? 0 : 12)),
++            ),
+         _createPeersView(),
+       ],
+     );
+@@ -158,6 +165,21 @@ class _PeerTabPageState extends State<PeerTabPage>
+             bottom: BorderSide(width: 2, color: color!),
+           ));
+           counter += 1;
++          if (!stateGlobal.isPortrait.value) {
++            return ReorderableDragStartListener(
++                key: ValueKey(t),
++                index: counter,
++                child: SdTab(
++                    label: model.tabTooltip(t),
++                    dipilih: selected,
++                    onTap: isOptionFixed(kOptionPeerTabIndex)
++                        ? null
++                        : () async {
++                            await handleTabSelection(t);
++                            await bind.setLocalFlutterOption(
++                                k: kOptionPeerTabIndex, v: t.toString());
++                          }));
++          }
+           return ReorderableDragStartListener(
+               key: ValueKey(t),
+               index: counter,
+@@ -206,7 +228,7 @@ class _PeerTabPageState extends State<PeerTabPage>
+     }
+     return Expanded(
+         child: child.marginSymmetric(
+-            vertical: (isDesktop || isWebDesktop) ? 12.0 : 6.0));
++            vertical: stateGlobal.isPortrait.isTrue ? 6.0 : 0));
+   }
+ 
+   Widget _createRefresh(
+diff --git a/flutter/lib/common/widgets/peers_view.dart b/flutter/lib/common/widgets/peers_view.dart
+index 938f954..ded218e 100644
+--- a/flutter/lib/common/widgets/peers_view.dart
++++ b/flutter/lib/common/widgets/peers_view.dart
+@@ -4,6 +4,7 @@ import 'dart:collection';
+ import 'package:dynamic_layouts/dynamic_layouts.dart';
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/material.dart';
++import 'package:flutter_hbb/suriota.dart';
+ import 'package:flutter_hbb/consts.dart';
+ import 'package:flutter_hbb/models/ab_model.dart';
+ import 'package:flutter_hbb/models/peer_tab_model.dart';
+@@ -187,27 +188,9 @@ class _PeersViewState extends State<_PeersView>
+       child: Consumer<Peers>(builder: (context, peers, child) {
+         if (peers.peers.isEmpty) {
+           gFFI.peerTabModel.setCurrentTabCachedPeers([]);
+-          return Center(
+-            child: Column(
+-              mainAxisAlignment: MainAxisAlignment.center,
+-              children: [
+-                Icon(
+-                  Icons.sentiment_very_dissatisfied_rounded,
+-                  color: Theme.of(context).tabBarTheme.labelColor,
+-                  size: 40,
+-                ).paddingOnly(bottom: 10),
+-                Text(
+-                  translate(
+-                    _emptyMessages[widget.peers.loadEvent] ?? 'Empty',
+-                  ),
+-                  textAlign: TextAlign.center,
+-                  style: TextStyle(
+-                    color: Theme.of(context).tabBarTheme.labelColor,
+-                  ),
+-                ),
+-              ],
+-            ),
+-          );
++          return SdKosong(
++              pesan: translate(
++                  _emptyMessages[widget.peers.loadEvent] ?? 'Empty'));
+         } else {
+           return _buildPeersView(peers);
+         }
+@@ -251,7 +234,7 @@ class _PeersViewState extends State<_PeersView>
+               // and the peers change event will trigger _buildPeersView().
+               return !isPortrait
+                   ? Obx(() => peerCardUiType.value == PeerUiType.list
+-                      ? Container(height: 45, child: visibilityChild)
++                      ? Container(height: 64, child: visibilityChild)
+                       : peerCardUiType.value == PeerUiType.grid
+                           ? SizedBox(
+                               width: 220, height: 140, child: visibilityChild)
+@@ -276,10 +259,7 @@ class _PeersViewState extends State<_PeersView>
+                         controller: _scrollController,
+                         itemCount: peers.length,
+                         itemBuilder: (BuildContext context, int index) {
+-                          return buildOnePeer(peers[index], false).marginOnly(
+-                              right: space,
+-                              top: index == 0 ? 0 : space / 2,
+-                              bottom: space / 2);
++                          return buildOnePeer(peers[index], false);
+                         },
+                       )
+                     : DynamicGridView.builder(
+diff --git a/flutter/lib/desktop/pages/connection_page.dart b/flutter/lib/desktop/pages/connection_page.dart
+index d5facfa..7fb0116 100644
+--- a/flutter/lib/desktop/pages/connection_page.dart
++++ b/flutter/lib/desktop/pages/connection_page.dart
+@@ -5,6 +5,7 @@ import 'dart:convert';
+ import 'dart:math';
+ 
+ import 'package:flutter/material.dart';
++import 'package:flutter_hbb/suriota.dart';
+ import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
+ import 'package:flutter_hbb/consts.dart';
+ import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
+@@ -38,7 +39,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
+   Timer? _updateTimer;
+ 
+   double get em => 14.0;
+-  double? get height => bind.isIncomingOnly() ? null : em * 3;
++  double? get height => bind.isIncomingOnly() ? null : em * 2.4;
+ 
+   void onUsePublicServerGuide() {
+     const url = "https://rustdesk.com/pricing";
+@@ -121,14 +122,13 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
+                         stateGlobal.svcStatus.value == SvcStatus.connecting
+                     ? kColorWarn
+                     : (stateGlobal.svcStatus.value == SvcStatus.ready
+-                        ? Color.fromARGB(255, 50, 190, 166)
+-                        : Color.fromARGB(255, 224, 79, 95)),
++                        ? SdWarna.of(context).ok
++                        : SdWarna.of(context).gagal),
+               ),
+-            ).marginSymmetric(horizontal: em),
+-            Container(
+-              width: isIncomingOnly ? 226 : null,
+-              child: _buildConnStatusMsg(),
+-            ),
++            ).marginOnly(left: isIncomingOnly ? em : 24, right: isIncomingOnly ? em : 9),
++            isIncomingOnly
++                ? Container(width: 226, child: _buildConnStatusMsg())
++                : Flexible(child: _buildConnStatusMsg()),
+             // stop
+             if (!isIncomingOnly) startServiceWidget(),
+             // ready && public
+@@ -313,14 +313,12 @@ class _ConnectionPageState extends State<ConnectionPage>
+               children: [
+                 Flexible(child: _buildRemoteIDTextField(context)),
+               ],
+-            ).marginOnly(top: 22),
+-            SizedBox(height: 12),
+-            Divider().paddingOnly(right: 12),
++            ).marginOnly(top: 24, bottom: 14),
+             Expanded(child: PeerTabPage()),
+           ],
+-        ).paddingOnly(left: 12.0)),
+-        if (!isOutgoingOnly) const Divider(height: 1),
+-        if (!isOutgoingOnly) OnlineStatusWidget()
++        ).paddingSymmetric(horizontal: 28)),
++        // Status ada di panel kiri; tanpa panel itu, tampilkan di sini.
++        if (isOutgoingOnly) OnlineStatusWidget()
+       ],
+     );
+   }
+@@ -378,17 +376,14 @@ class _ConnectionPageState extends State<ConnectionPage>
+   /// UI for the remote ID TextField.
+   /// Search for a peer.
+   Widget _buildRemoteIDTextField(BuildContext context) {
+-    var w = Container(
+-      width: 320 + 20 * 2,
+-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+-      decoration: BoxDecoration(
+-          borderRadius: const BorderRadius.all(Radius.circular(13)),
+-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+-      child: Ink(
+-        child: Column(
++    final warna = SdWarna.of(context);
++    final tepi = OutlineInputBorder(
++        borderRadius: BorderRadius.circular(8),
++        borderSide: BorderSide(color: warna.tepi, width: 1.5));
++    return Ink(
++        child: Row(
+           children: [
+-            getConnectionPageTitle(context, false).marginOnly(bottom: 15),
+-            Row(
++            Expanded(child: Row(
+               children: [
+                 Expanded(
+                     child: RawAutocomplete<Peer>(
+@@ -455,9 +450,10 @@ class _ConnectionPageState extends State<ConnectionPage>
+                           keyboardType: TextInputType.visiblePassword,
+                           focusNode: fieldFocusNode,
+                           style: const TextStyle(
+-                            fontFamily: 'WorkSans',
+-                            fontSize: 22,
++                            fontFamily: sdHuruf,
++                            fontSize: 16,
+                             height: 1.4,
++                            fontFeatures: [FontFeature.tabularFigures()],
+                           ),
+                           maxLines: 1,
+                           cursorColor:
+@@ -465,11 +461,22 @@ class _ConnectionPageState extends State<ConnectionPage>
+                           decoration: InputDecoration(
+                               filled: false,
+                               counterText: '',
+-                              hintText: _idInputFocused.value
+-                                  ? null
+-                                  : translate('Enter Remote ID'),
++                              hintText: translate('Enter Remote ID'),
++                              hintStyle:
++                                  TextStyle(fontSize: 15, color: warna.redup),
++                              prefixIcon: Center(
++                                  widthFactor: 1,
++                                  child: SdIkon('cari', color: warna.redup)),
++                              prefixIconConstraints: const BoxConstraints(
++                                  minWidth: 46, maxHeight: 44),
++                              constraints: const BoxConstraints(
++                                  minHeight: 44, maxHeight: 44),
++                              enabledBorder: tepi,
++                              focusedBorder: tepi.copyWith(
++                                  borderSide: BorderSide(
++                                      color: warna.utama, width: 2.5)),
+                               contentPadding: const EdgeInsets.symmetric(
+-                                  horizontal: 15, vertical: 13)),
++                                  horizontal: 15, vertical: 10)),
+                           controller: fieldTextEditingController,
+                           inputFormatters: [IDTextInputFormatter()],
+                           onChanged: (v) {
+@@ -549,25 +556,18 @@ class _ConnectionPageState extends State<ConnectionPage>
+                   },
+                 )),
+               ],
+-            ),
++            )),
+             Padding(
+-              padding: const EdgeInsets.only(top: 13.0),
+-              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+-                SizedBox(
+-                  height: 28.0,
+-                  child: ElevatedButton(
+-                    onPressed: () {
+-                      onConnect();
+-                    },
+-                    child: Text(translate("Connect")),
+-                  ),
+-                ),
++              padding: const EdgeInsets.only(left: 10),
++              child: Row(mainAxisSize: MainAxisSize.min, children: [
++                SdTombol(translate('Connect'),
++                    tinggi: 44, onPressed: () => onConnect()),
+                 const SizedBox(width: 8),
+                 Container(
+-                  height: 28.0,
+-                  width: 28.0,
++                  height: 44.0,
++                  width: 44.0,
+                   decoration: BoxDecoration(
+-                    border: Border.all(color: Theme.of(context).dividerColor),
++                    border: Border.all(color: warna.tepi, width: 1.5),
+                     borderRadius: BorderRadius.circular(8),
+                   ),
+                   child: Center(
+@@ -578,9 +578,9 @@ class _ConnectionPageState extends State<ConnectionPage>
+                               child: _menuOpen.value
+                                   ? Transform.rotate(
+                                       angle: pi,
+-                                      child: Icon(IconFont.more, size: 14),
++                                      child: Icon(IconFont.more, size: 16),
+                                     )
+-                                  : Icon(IconFont.more, size: 14),
++                                  : Icon(IconFont.more, size: 16),
+                               onTapDown: (e) {
+                                 offset = e.globalPosition;
+                               },
+@@ -660,9 +660,6 @@ class _ConnectionPageState extends State<ConnectionPage>
+             ),
+           ],
+         ),
+-      ),
+     );
+-    return Container(
+-        constraints: const BoxConstraints(maxWidth: 600), child: w);
+   }
+ }
+diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
+index 9fd123e..0e89e27 100644
+--- a/flutter/lib/desktop/pages/desktop_home_page.dart
++++ b/flutter/lib/desktop/pages/desktop_home_page.dart
+@@ -5,6 +5,7 @@ import 'dart:convert';
+ import 'package:auto_size_text/auto_size_text.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
++import 'package:flutter_hbb/suriota.dart';
+ import 'package:flutter_hbb/common.dart';
+ import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
+ import 'package:flutter_hbb/common/widgets/custom_password.dart';
+@@ -80,18 +81,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+     final isOutgoingOnly = bind.isOutgoingOnly();
+     final children = <Widget>[
+       if (!isOutgoingOnly) buildPresetPasswordWarning(),
+-      if (bind.isCustomClient())
+-        Align(
+-          alignment: Alignment.center,
+-          child: loadPowered(context),
+-        ),
+-      Align(
+-        alignment: Alignment.center,
+-        child: loadLogo(),
+-      ),
+-      buildTip(context),
+-      if (!isOutgoingOnly) buildIDBoard(context),
+-      if (!isOutgoingOnly) buildPasswordBoard(context),
++      if (isOutgoingOnly) ...[
++        Align(alignment: Alignment.center, child: loadLogo()),
++        buildTip(context),
++      ] else
++        _buildPerangkatIni(context),
+       FutureBuilder<Widget>(
+         future: Future.value(
+             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
+@@ -126,23 +120,45 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+       ]);
+     }
+     final textColor = Theme.of(context).textTheme.titleLarge?.color;
++    // Jendela sempit: panel menyusut, ID ikut mengecil lewat FittedBox.
++    final lebar = MediaQuery.of(context).size.width < 820 ? 236.0 : 288.0;
+     return ChangeNotifierProvider.value(
+       value: gFFI.serverModel,
+       child: Container(
+-        width: isIncomingOnly ? 280.0 : 200.0,
++        width: isIncomingOnly ? 280.0 : lebar,
+         color: Theme.of(context).colorScheme.background,
+         child: Stack(
+           children: [
+             Column(
+               children: [
+-                SingleChildScrollView(
+-                  controller: _leftPaneScrollController,
+-                  child: Column(
+-                    key: _childKey,
+-                    children: children,
++                if (isIncomingOnly) ...[
++                  SingleChildScrollView(
++                    controller: _leftPaneScrollController,
++                    child: Column(
++                      key: _childKey,
++                      children: children,
++                    ),
+                   ),
+-                ),
+-                Expanded(child: Container())
++                  Expanded(child: Container())
++                ] else ...[
++                  Expanded(
++                    child: SingleChildScrollView(
++                      controller: _leftPaneScrollController,
++                      child: Column(
++                        key: _childKey,
++                        children: children,
++                      ),
++                    ),
++                  ),
++                  if (!isOutgoingOnly)
++                    Column(
++                      crossAxisAlignment: CrossAxisAlignment.start,
++                      children: [
++                        const OnlineStatusWidget(),
++                        loadPowered(context).marginOnly(left: 24),
++                      ],
++                    ).marginOnly(right: 12, bottom: 14),
++                ]
+               ],
+             ),
+             if (isOutgoingOnly)
+@@ -178,211 +194,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+     );
+   }
+ 
+-  buildRightPane(BuildContext context) {
+-    return Container(
+-      color: Theme.of(context).scaffoldBackgroundColor,
+-      child: ConnectionPage(),
+-    );
+-  }
+-
+-  buildIDBoard(BuildContext context) {
+-    final model = gFFI.serverModel;
+-    return Container(
+-      margin: const EdgeInsets.only(left: 20, right: 11),
+-      height: 57,
+-      child: Row(
+-        crossAxisAlignment: CrossAxisAlignment.baseline,
+-        textBaseline: TextBaseline.alphabetic,
+-        children: [
+-          Container(
+-            width: 2,
+-            decoration: const BoxDecoration(color: MyTheme.accent),
+-          ).marginOnly(top: 5),
+-          Expanded(
+-            child: Padding(
+-              padding: const EdgeInsets.only(left: 7),
+-              child: Column(
+-                crossAxisAlignment: CrossAxisAlignment.start,
+-                children: [
+-                  Container(
+-                    height: 25,
+-                    child: Row(
+-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+-                      crossAxisAlignment: CrossAxisAlignment.start,
+-                      children: [
+-                        Text(
+-                          translate("ID"),
+-                          style: TextStyle(
+-                              fontSize: 14,
+-                              color: Theme.of(context)
+-                                  .textTheme
+-                                  .titleLarge
+-                                  ?.color
+-                                  ?.withOpacity(0.5)),
+-                        ).marginOnly(top: 5),
+-                        buildPopupMenu(context)
+-                      ],
+-                    ),
+-                  ),
+-                  Flexible(
+-                    child: GestureDetector(
+-                      onDoubleTap: () {
+-                        Clipboard.setData(
+-                            ClipboardData(text: model.serverId.text));
+-                        showToast(translate("Copied"));
+-                      },
+-                      child: TextFormField(
+-                        controller: model.serverId,
+-                        readOnly: true,
+-                        decoration: InputDecoration(
+-                          border: InputBorder.none,
+-                          contentPadding: EdgeInsets.only(top: 10, bottom: 10),
+-                        ),
+-                        style: TextStyle(
+-                          fontSize: 22,
+-                        ),
+-                      ).workaroundFreezeLinuxMint(),
+-                    ),
+-                  )
+-                ],
+-              ),
+-            ),
+-          ),
+-        ],
+-      ),
+-    );
+-  }
++  Widget _buildPerangkatIni(BuildContext context) {
++    salin(String teks) {
++      Clipboard.setData(ClipboardData(text: teks));
++      showToast(translate('Copied'));
++    }
+ 
+-  Widget buildPopupMenu(BuildContext context) {
+-    final textColor = Theme.of(context).textTheme.titleLarge?.color;
+-    RxBool hover = false.obs;
+-    return InkWell(
+-      onTap: DesktopTabPage.onAddSetting,
+-      child: Tooltip(
+-        message: translate('Settings'),
+-        child: Obx(
+-          () => CircleAvatar(
+-            radius: 15,
+-            backgroundColor: hover.value
+-                ? Theme.of(context).scaffoldBackgroundColor
+-                : Theme.of(context).colorScheme.background,
+-            child: Icon(
+-              Icons.more_vert_outlined,
+-              size: 20,
+-              color: hover.value ? textColor : textColor?.withOpacity(0.5),
+-            ),
+-          ),
++    return Consumer<ServerModel>(builder: (context, model, child) {
++      final sekaliPakai = model.approveMode != 'click' &&
++          model.verificationMethod != kUsePermanentPassword;
++      return AnimatedBuilder(
++        animation: Listenable.merge([model.serverId, model.serverPasswd]),
++        builder: (context, _) => SdPerangkatIni(
++          judul: translate('Your Desktop'),
++          penjelasan: translate('desk_tip'),
++          id: model.serverId.text,
++          labelPassword: translate('One-time Password'),
++          password: model.serverPasswd.text,
++          labelSalin: translate('Copy'),
++          labelSegar: translate('Refresh Password'),
++          labelUbah: translate('Change Password'),
++          onSalinId: () => salin(model.serverId.text),
++          onSalinPassword:
++              sekaliPakai ? () => salin(model.serverPasswd.text) : null,
++          onSegar:
++              sekaliPakai ? () => bind.mainUpdateTemporaryPassword() : null,
++          onUbah: bind.isDisableSettings()
++              ? null
++              : () => DesktopSettingPage.switch2page(SettingsTabKey.safety),
+         ),
+-      ),
+-      onHover: (value) => hover.value = value,
+-    );
+-  }
+-
+-  buildPasswordBoard(BuildContext context) {
+-    return ChangeNotifierProvider.value(
+-        value: gFFI.serverModel,
+-        child: Consumer<ServerModel>(
+-          builder: (context, model, child) {
+-            return buildPasswordBoard2(context, model);
+-          },
+-        ));
++      );
++    }).paddingOnly(left: 24, right: 12, top: 24, bottom: 16);
+   }
+ 
+-  buildPasswordBoard2(BuildContext context, ServerModel model) {
+-    RxBool refreshHover = false.obs;
+-    RxBool editHover = false.obs;
+-    final textColor = Theme.of(context).textTheme.titleLarge?.color;
+-    final showOneTime = model.approveMode != 'click' &&
+-        model.verificationMethod != kUsePermanentPassword;
++  buildRightPane(BuildContext context) {
+     return Container(
+-      margin: EdgeInsets.only(left: 20.0, right: 16, top: 13, bottom: 13),
+-      child: Row(
+-        crossAxisAlignment: CrossAxisAlignment.baseline,
+-        textBaseline: TextBaseline.alphabetic,
+-        children: [
+-          Container(
+-            width: 2,
+-            height: 52,
+-            decoration: BoxDecoration(color: MyTheme.accent),
+-          ),
+-          Expanded(
+-            child: Padding(
+-              padding: const EdgeInsets.only(left: 7),
+-              child: Column(
+-                crossAxisAlignment: CrossAxisAlignment.start,
+-                children: [
+-                  AutoSizeText(
+-                    translate("One-time Password"),
+-                    style: TextStyle(
+-                        fontSize: 14, color: textColor?.withOpacity(0.5)),
+-                    maxLines: 1,
+-                  ),
+-                  Row(
+-                    children: [
+-                      Expanded(
+-                        child: GestureDetector(
+-                          onDoubleTap: () {
+-                            if (showOneTime) {
+-                              Clipboard.setData(
+-                                  ClipboardData(text: model.serverPasswd.text));
+-                              showToast(translate("Copied"));
+-                            }
+-                          },
+-                          child: TextFormField(
+-                            controller: model.serverPasswd,
+-                            readOnly: true,
+-                            decoration: InputDecoration(
+-                              border: InputBorder.none,
+-                              contentPadding:
+-                                  EdgeInsets.only(top: 14, bottom: 10),
+-                            ),
+-                            style: TextStyle(fontSize: 15),
+-                          ).workaroundFreezeLinuxMint(),
+-                        ),
+-                      ),
+-                      if (showOneTime)
+-                        AnimatedRotationWidget(
+-                          onPressed: () => bind.mainUpdateTemporaryPassword(),
+-                          child: Tooltip(
+-                            message: translate('Refresh Password'),
+-                            child: Obx(() => RotatedBox(
+-                                quarterTurns: 2,
+-                                child: Icon(
+-                                  Icons.refresh,
+-                                  color: refreshHover.value
+-                                      ? textColor
+-                                      : Color(0xFFDDDDDD),
+-                                  size: 22,
+-                                ))),
+-                          ),
+-                          onHover: (value) => refreshHover.value = value,
+-                        ).marginOnly(right: 8, top: 4),
+-                      if (!bind.isDisableSettings())
+-                        InkWell(
+-                          child: Tooltip(
+-                            message: translate('Change Password'),
+-                            child: Obx(
+-                              () => Icon(
+-                                Icons.edit,
+-                                color: editHover.value
+-                                    ? textColor
+-                                    : Color(0xFFDDDDDD),
+-                                size: 22,
+-                              ).marginOnly(right: 8, top: 4),
+-                            ),
+-                          ),
+-                          onTap: () => DesktopSettingPage.switch2page(
+-                              SettingsTabKey.safety),
+-                          onHover: (value) => editHover.value = value,
+-                        ),
+-                    ],
+-                  ),
+-                ],
+-              ),
+-            ),
+-          ),
+-        ],
+-      ),
++      color: Theme.of(context).scaffoldBackgroundColor,
++      child: ConnectionPage(),
+     );
+   }
+ 
+diff --git a/flutter/lib/desktop/widgets/tabbar_widget.dart b/flutter/lib/desktop/widgets/tabbar_widget.dart
+index 76c9316..64fef19 100644
+--- a/flutter/lib/desktop/widgets/tabbar_widget.dart
++++ b/flutter/lib/desktop/widgets/tabbar_widget.dart
+@@ -1470,25 +1470,25 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
+       required this.selectedTabBackgroundColor});
+ 
+   static const light = TabbarTheme(
+-      selectedTabIconColor: MyTheme.accent,
+-      unSelectedTabIconColor: Color.fromARGB(255, 162, 203, 241),
+-      selectedTextColor: Colors.black,
+-      unSelectedTextColor: Color.fromARGB(255, 112, 112, 112),
+-      selectedIconColor: Color.fromARGB(255, 26, 26, 26),
+-      unSelectedIconColor: Color.fromARGB(255, 96, 96, 96),
+-      dividerColor: Color.fromARGB(255, 238, 238, 238),
++      selectedTabIconColor: Color(0xFF1C5FA8),
++      unSelectedTabIconColor: Color(0xFF7A8DA1),
++      selectedTextColor: Color(0xFF0F2A47),
++      unSelectedTextColor: Color(0xFF40566D),
++      selectedIconColor: Color(0xFF0F2A47),
++      unSelectedIconColor: Color(0xFF40566D),
++      dividerColor: Color(0xFFE0E7EF),
+       hoverColor: Colors.white54,
+       closeHoverColor: Colors.white,
+       selectedTabBackgroundColor: Colors.white54);
+ 
+   static const dark = TabbarTheme(
+-      selectedTabIconColor: MyTheme.accent,
+-      unSelectedTabIconColor: Color.fromARGB(255, 30, 65, 98),
+-      selectedTextColor: Colors.white,
+-      unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
+-      selectedIconColor: Color.fromARGB(255, 192, 192, 192),
+-      unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
+-      dividerColor: Color.fromARGB(255, 64, 64, 64),
++      selectedTabIconColor: Color(0xFF8FC1F5),
++      unSelectedTabIconColor: Color(0xFF7C94AC),
++      selectedTextColor: Color(0xFFEDF3F9),
++      unSelectedTextColor: Color(0xFFB1C2D3),
++      selectedIconColor: Color(0xFFB1C2D3),
++      unSelectedIconColor: Color(0xFFEDF3F9),
++      dividerColor: Color(0xFF24374B),
+       hoverColor: Colors.black26,
+       closeHoverColor: Colors.black,
+       selectedTabBackgroundColor: Colors.black26);
+diff --git a/flutter/pubspec.yaml b/flutter/pubspec.yaml
+index 49bd597..cf96222 100644
+--- a/flutter/pubspec.yaml
++++ b/flutter/pubspec.yaml
+@@ -159,6 +159,22 @@ flutter:
+     - assets/
+ 
+   fonts:
++    - family: PlusJakartaSans
++      fonts:
++        - asset: assets/fonts/PlusJakartaSans-400.ttf
++          weight: 400
++        - asset: assets/fonts/PlusJakartaSans-500.ttf
++          weight: 500
++        - asset: assets/fonts/PlusJakartaSans-600.ttf
++          weight: 600
++        - asset: assets/fonts/PlusJakartaSans-700.ttf
++          weight: 700
++        - asset: assets/fonts/PlusJakartaSans-800.ttf
++          weight: 800
++    - family: JetBrainsMono
++      fonts:
++        - asset: assets/fonts/JetBrainsMono-600.ttf
++          weight: 600
+     - family: GestureIcons
+       fonts:
+         - asset: assets/gestures.ttf
+diff --git a/src/lang/id.rs b/src/lang/id.rs
+index c72f333..4d5b2db 100644
+--- a/src/lang/id.rs
++++ b/src/lang/id.rs
+@@ -2,12 +2,12 @@ lazy_static::lazy_static! {
+ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+     [
+         ("Status", "Status"),
+-        ("Your Desktop", "Desktop Anda"),
+-        ("desk_tip", "Akses desktop kamu dengan ID & Kata sandi ini"),
++        ("Your Desktop", "Perangkat ini"),
++        ("desk_tip", "Bagikan ID dan password ini kalau kamu butuh bantuan."),
+         ("Password", "Kata sandi"),
+-        ("Ready", "Sudah siap"),
++        ("Ready", "Siap menerima sambungan"),
+         ("Established", "Didirikan"),
+-        ("connecting_status", "Menghubungkan ke RustDesk..."),
++        ("connecting_status", "Menyambung ke server..."),
+         ("Enable service", "Aktifkan Layanan"),
+         ("Start service", "Mulai Layanan"),
+         ("Service is running", "Layanan berjalan"),
+@@ -16,7 +16,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Control Remote Desktop", "Lakukan Kontrol PC dari jarak jauh"),
+         ("Transfer file", "Transfer File"),
+         ("Connect", "Sambungkan"),
+-        ("Recent sessions", "Sesi Terkini"),
++        ("Recent sessions", "Terakhir dipakai"),
+         ("Address book", "Buku Alamat"),
+         ("Confirmation", "Konfirmasi"),
+         ("TCP tunneling", "Tunneling TCP"),
+@@ -183,7 +183,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Relayed and encrypted connection", "Koneksi relay dan terenkripsi"),
+         ("Direct and unencrypted connection", "Koneksi langsung dan tanpa enkripsi"),
+         ("Relayed and unencrypted connection", "Koneksi relay dan tanpa enkripsi"),
+-        ("Enter Remote ID", "Masukkan ID Remote"),
++        ("Enter Remote ID", "Ketik ID perangkat tujuan"),
+         ("Enter your password", "Masukkan kata sandi"),
+         ("Logging in...", "Masuk..."),
+         ("Enable RDP session sharing", "Aktifkan berbagi sesi RDP"),
+@@ -238,7 +238,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Invalid folder name", "Nama folder tidak valid"),
+         ("Socks5 Proxy", "Proksi Socks5"),
+         ("Socks5/Http(s) Proxy", "Proksi Socks5/Http(s)"),
+-        ("Discovered", "Telah ditemukan"),
++        ("Discovered", "Di jaringan ini"),
+         ("install_daemon_tip", "Untuk dapat berjalan saat sistem menyala, kamu perlu menginstal layanan sistem (system service/daemon)."),
+         ("Remote ID", "ID Remote"),
+         ("Paste", "Tempel"),
+@@ -390,7 +390,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Accept sessions via click", "Izinkan sesi dengan klik"),
+         ("Accept sessions via both", "Izinkan sesi dengan keduanya"),
+         ("Please wait for the remote side to accept your session request...", "Harap tunggu pihak pengguna remote untuk menerima permintaan sesi..."),
+-        ("One-time Password", "Kata sandi sementara"),
++        ("One-time Password", "Password sementara"),
+         ("Use one-time password", "Gunakan kata sandi sementara"),
+         ("One-time password length", "Panjang kata sandi sementara"),
+         ("Request access to your device", "Permintaan akses ke perangkat ini"),
+@@ -454,9 +454,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Minimize", "Meminimalkan"),
+         ("Maximize", "Memaksimalkan"),
+         ("Your Device", "Perangkat Anda"),
+-        ("empty_recent_tip", "Tidak ada sesi terbaru!"),
+-        ("empty_favorite_tip", "Belum ada rekan favorit?\nTemukan seseorang untuk terhubung dan tambahkan ke favorit!"),
+-        ("empty_lan_tip", "Sepertinya kami belum memiliki rekan"),
++        ("empty_recent_tip", "Belum ada perangkat. Ketik ID tujuan di atas untuk mulai mengendalikan."),
++        ("empty_favorite_tip", "Belum ada favorit. Tandai perangkat yang sering dipakai lewat menunya."),
++        ("empty_lan_tip", "Tidak ada perangkat lain yang ditemukan di jaringan ini."),
+         ("empty_address_book_tip", "Tampaknya saat ini tidak ada rekan yang terdaftar dalam buku alamat Anda"),
+         ("Empty Username", "Nama pengguna kosong"),
+         ("Empty Password", "Kata sandi kosong"),
+@@ -495,8 +495,8 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Move tab to new window", "Pindahkan tab ke jendela baru"),
+         ("Can not be empty", "Tidak boleh kosong"),
+         ("Already exists", "Sudah ada"),
+-        ("Change Password", "Ganti kata sandi"),
+-        ("Refresh Password", "Perbarui Kata Sandi"),
++        ("Change Password", "Atur password tetap"),
++        ("Refresh Password", "Ganti password"),
+         ("ID", "ID"),
+         ("Grid View", "Tampilan Kotak"),
+         ("List View", "Tampilan Daftar"),
+@@ -834,5 +834,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
+         ("Enable Unicode input", "Aktifkan input Unicode"),
+         ("unicode-input-tip", "Tangkap teks Unicode yang dikirim oleh alat seperti KeePassXC Auto-Type. Memerlukan sumber input 1."),
+         ("Remote terminal access requires an active desktop session", "Akses terminal jarak jauh memerlukan sesi desktop yang aktif"),
++        ("Copy", "Salin"),
++        ("File", "File"),
+     ].iter().cloned().collect();
+ }

@@ -1,0 +1,155 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uji_tampilan/suriota.dart';
+
+const _perangkat = [
+  ('ROG', 'Windows, kantor@ROG', '235 804 119', 'Windows', true),
+  ('Xiaomi 15', 'Android', '771 320 648', 'Android', true),
+  ('PC kantor lantai dua dekat ruang rapat besar', 'Windows, admin@PC-KANTOR', '406 918 253', 'Windows', true),
+  ('Laptop workshop', 'Linux, teknisi@workshop', '598 137 402', 'Linux', false),
+  ('Server gudang', 'Linux', '318 552 907', 'Linux', true),
+];
+
+Widget _aplikasi(Brightness mode, double lebar, {bool kosong = false}) {
+  final w = mode == Brightness.dark ? SdWarna.gelap : SdWarna.terang;
+  final sempit = lebar < 820;
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(useMaterial3: false, brightness: mode, fontFamily: sdHuruf, scaffoldBackgroundColor: w.latar),
+    home: Scaffold(
+      body: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: sempit ? 236 : 288,
+          color: w.latar2,
+          padding: const EdgeInsets.fromLTRB(24, 24, 12, 16),
+          child: SdPerangkatIni(
+            judul: 'Perangkat ini',
+            penjelasan: 'Bagikan ID dan password ini kalau kamu butuh bantuan.',
+            id: '482 160 735',
+            labelPassword: 'Password sementara',
+            password: 'p4x9tw',
+            labelSalin: 'Salin',
+            labelSegar: 'Ganti password',
+            labelUbah: 'Atur password tetap',
+            onSalinId: () {},
+            onSalinPassword: () {},
+            onSegar: () {},
+            onUbah: () {},
+          ),
+        ),
+        Container(width: 1, color: w.garis),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 24, 28, 0),
+            child: Column(children: [
+              Row(children: [
+                Expanded(
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(border: Border.all(color: w.tepi, width: 1.5), borderRadius: BorderRadius.circular(8)),
+                    child: Row(children: [SdIkon('cari', color: w.redup), const SizedBox(width: 12), Expanded(child: Text('Ketik ID perangkat tujuan', overflow: TextOverflow.ellipsis, style: TextStyle(color: w.redup, fontSize: 15)))]),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SdTombol('Sambungkan', tinggi: 44, onPressed: () {}),
+              ]),
+              const SizedBox(height: 14),
+              Container(
+                height: 46,
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: w.garis))),
+                child: ListView(scrollDirection: Axis.horizontal, children: [
+                  SdTab(label: 'Terakhir dipakai', dipilih: true, onTap: () {}),
+                  SdTab(label: 'Favorit', dipilih: false, onTap: () {}),
+                  SdTab(label: 'Di jaringan ini', dipilih: false, onTap: () {}),
+                ]),
+              ),
+              Expanded(
+                child: kosong
+                    ? const SdKosong(pesan: 'Belum ada perangkat. Ketik ID tujuan di atas untuk mulai mengendalikan.')
+                    : ListView(children: [
+                        for (final (i, p) in _perangkat.indexed)
+                          SdBarisPerangkat(
+                            nama: p.$1, keterangan: p.$2, id: p.$3, platform: p.$4, online: p.$5,
+                            labelStatus: p.$5 ? 'Online' : 'Offline',
+                            labelSambung: 'Sambungkan', labelBerkas: 'File', labelTerminal: 'Terminal',
+                            onSambung: () {},
+                            onBerkas: p.$5 ? () {} : null,
+                            onTerminal: p.$5 ? () {} : null,
+                            disorot: i == 1,
+                            tag: i == 0 ? const [Color(0xFF1B7F45), Color(0xFFF2B857)] : const [],
+                            lain: SdTombolIkon('lain', tooltip: 'Lainnya', onPressed: () {}),
+                          ),
+                      ]),
+              ),
+            ]),
+          ),
+        ),
+      ]),
+    ),
+  );
+}
+
+void main() {
+  setUpAll(() async {
+    Future<void> muat(String keluarga, List<String> file) async {
+      final l = FontLoader(keluarga);
+      for (final f in file) {
+        l.addFont(Future.value(ByteData.sublistView(File('../flutter/assets/fonts/$f').readAsBytesSync())));
+      }
+      await l.load();
+    }
+
+    await muat(sdHuruf, [for (final b in [400, 500, 600, 700, 800]) 'PlusJakartaSans-$b.ttf']);
+    await muat(sdMono, ['JetBrainsMono-600.ttf']);
+  });
+
+  for (final mode in Brightness.values) {
+    for (final (l, t) in [(1180.0, 640.0), (900.0, 560.0), (700.0, 520.0)]) {
+      testWidgets('potret ${mode.name} ${l.toInt()}', (tester) async {
+        tester.view.physicalSize = Size(l, t);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(_aplikasi(mode, l));
+        await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
+        await tester.pumpAndSettle();
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('potret/${mode.name}-${l.toInt()}.png'));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      });
+    }
+    testWidgets('kosong ${mode.name}', (tester) async {
+      tester.view.physicalSize = const Size(900, 560);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_aplikasi(mode, 900, kosong: true));
+      await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 200)));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('potret/${mode.name}-kosong.png'));
+    });
+  }
+
+  testWidgets('teks diperbesar 1,5 kali tidak meluber', (tester) async {
+    tester.view.physicalSize = const Size(900, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MediaQuery(
+        data: const MediaQueryData(size: Size(900, 640), textScaler: TextScaler.linear(1.5)),
+        child: _aplikasi(Brightness.light, 900)));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tombol bisa dicapai dan ditekan dengan keyboard', (tester) async {
+    var ditekan = 0;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SdTombol('Sambungkan', onPressed: () => ditekan++))));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(ditekan, 1);
+  });
+}

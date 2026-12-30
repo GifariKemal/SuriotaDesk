@@ -1,0 +1,61 @@
+# Memeriksa tampilan tanpa membangun seluruh aplikasi: potret komponen, audit aksesibilitas, dan analisis kode Dart.
+name: Tampilan
+on:
+  push:
+    branches: [main]
+    paths: ["tampilan/**", "merek/**", "prepare.py", "suriota.patch", ".github/workflows/tampilan.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tampilan-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLUTTER_VERSION: "3.24.5" # sama dengan build Windows x64 RustDesk 1.5.5
+  TAG: "1.5.5"
+jobs:
+  potret:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - working-directory: tampilan/uji
+        run: |
+          mkdir -p lib && cp ../flutter/lib/suriota.dart lib/
+          flutter test --update-goldens
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: potret
+          path: tampilan/uji/test/potret
+  analisis:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: python3 prepare.py "$TAG"
+      - name: Ambil kode penghubung Dart-Rust dari build terakhir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=bridge-artifact" --jq '.artifacts[0].workflow_run.id')
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n bridge-artifact -D build
+      - name: Analisis Dart
+        working-directory: build/flutter
+        run: |
+          ROOT=$(dirname "$(dirname "$(command -v flutter)")")
+          git -C "$ROOT" apply "$GITHUB_WORKSPACE/build/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib > hasil.txt || true
+          grep -E "error •|error -" hasil.txt || echo "Tidak ada error."
+          tail -1 hasil.txt
+          ! grep -qE "error •|error -" hasil.txt

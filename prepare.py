@@ -65,6 +65,13 @@ def unzip_windows():
     f.write_bytes((kepala + job + isi).replace("\n", nl).encode())
 
 
+def tampilan():
+    """Pasang tampilan SuriotaDesk: komponen dan font baru dari tampilan/flutter, lalu titik sambungnya di kode upstream."""
+    git("apply", "--index", str(HERE / "tampilan" / "tampilan.patch"))
+    shutil.copytree(HERE / "tampilan" / "flutter", BUILD / "flutter", dirs_exist_ok=True)
+    git("add", "-f", "--", "flutter/lib/suriota.dart", "flutter/assets/fonts")
+
+
 def main():
     tag = sys.argv[1]
     cfg = json.loads((HERE / "config.json").read_text())
@@ -83,6 +90,7 @@ def main():
     git("checkout", "-q", "--orphan", "suriota")  # tanpa riwayat: clone dangkal tidak bisa di-push
     git("apply", "--index", str(HERE / "suriota.patch"))
     merek()
+    tampilan()
     unzip_windows()
     git("rm", "-qf", "flutter/build_fdroid.sh", ".github/workflows/fdroid.yml")  # F-Droid tidak dipakai, dan memicu false positive secret-scan
 
