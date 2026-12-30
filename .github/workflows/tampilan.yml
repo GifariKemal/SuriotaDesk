@@ -87,6 +87,13 @@ jobs:
           ROOT=$(dirname "$(dirname "$(command -v flutter)")")
           git -C "$ROOT" apply "$GITHUB_WORKSPACE/build/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
           flutter precache --windows
+          # Engine khusus RustDesk, sama dengan build penuh: snapshot dari engine biasa ditolak aplikasinya. URL dan hash diambil dari workflow upstream.
+          W="$GITHUB_WORKSPACE/build/.github/workflows/flutter-build.yml"
+          URL=$(grep -oE 'https://github.com/rustdesk/engine/releases/download/[^ ]+/windows-x64-release\.zip' "$W" | head -1)
+          HASH=$(grep -oE "windows-x64-release\.zip -Algorithm SHA256\)\.Hash -ne '[0-9a-f]{64}" "$W" | head -1 | grep -oE '[0-9a-f]{64}')
+          curl -fsSL -o "$RUNNER_TEMP/engine.zip" "$URL"
+          echo "$HASH *$(cygpath -u "$RUNNER_TEMP")/engine.zip" | sha256sum -c -
+          unzip -qo "$RUNNER_TEMP/engine.zip" -d "$(cygpath -u "$ROOT")/bin/cache/artifacts/engine/windows-x64-release"
           flutter pub get --enforce-lockfile
           flutter assemble --output=keluar -dTargetPlatform=windows-x64 -dBuildMode=release -dTargetFile=lib/main.dart -dTreeShakeIcons=true release_bundle_windows-x64_assets
           find keluar -name app.so -o -name AssetManifest.json
